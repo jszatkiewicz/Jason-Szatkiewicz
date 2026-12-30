@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>True North Health Prototype</title>
+<meta name="claude:search" content="A clickable prototype of True North Health, a prediabetes habit coach: a phone app on the left where a patient answers get-started questions, connects a tracker, connects a Fitbit, Garmin, Oura or Whoop, checks off a few small movement, sleep and eating suggestions each week and does a weekly check-in that grows or shrinks each habit. On the right, a care team view shows progress, safety alerts, patient notes and an AI-drafted summary. Sample data.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<style>
+/* VOICE everyday product demo: calm, clinical-friendly, warm
+   IDEA a shipped phone app beside the clinic's care-team screen, wired together
+   PICTURE the live phone (get started, weekly suggestions, check-in) and the doctor view it feeds
+   COLOUR deck palette: deep green #17213B, paper #F3F5FA, coral #4F5BD5, mint #5FC7B4
+   TYPE DM Sans headings + Nunito Sans text
+   LAYOUT laptop: phone left, doctor view right, demo controls above; phone: stacked, phone first */
+:root{color-scheme:light dark;--bg:light-dark(#E6EAF3,#0F1629);--ink:light-dark(#17213B,#E6EAF5);--soft:light-dark(#4A5470,#A9B4CC)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 'Nunito Sans',Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'DM Sans',Arial,sans-serif;letter-spacing:-.02em;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible,textarea:focus-visible{outline:3px solid #4F5BD5;outline-offset:2px}
+.top{max-width:1240px;margin:0 auto;padding:28px max(4vw,16px) 12px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(28px,4vw,40px);line-height:1.05}
+.top p{margin:6px 0 0;color:var(--soft);max-width:60ch}
+.demo{display:flex;flex-wrap:wrap;gap:8px}
+.demo .rep{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:22px;border:2px solid #4F5BD5;background:#4F5BD5;color:#FFFFFF;font-weight:700;text-decoration:none}
+.demo .rep:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.stage.solo{grid-template-columns:minmax(0,400px);justify-content:center}
+.demo button[aria-pressed=true]{background:#2E3A66;color:#FFFFFF;border-color:#2E3A66}
+.repframe[hidden],#repEmpty[hidden]{display:none}.repframe{display:block;width:100%;height:2400px;border:2px solid #D5DAE6;border-radius:24px;background:#FFFFFF}
+.demo button.primary{background:#4F5BD5;border-color:#4F5BD5;color:#FFFFFF}.demo button.primary[aria-pressed=true]{background:#2E3A66;border-color:#2E3A66;color:#FFFFFF}
+.guide.gleft{right:auto;left:16px}.guide.gdock{position:relative;right:auto;bottom:auto;margin:0 auto 12px;width:min(560px,calc(100% - 32px))}.guide.gdock:has(.gmini){width:max-content}
+.guide{position:fixed;right:16px;bottom:16px;z-index:50;width:min(340px,calc(100vw - 32px));background:#17213B;color:#FFFFFF;border-radius:18px;padding:14px 16px;box-shadow:0 12px 32px rgba(15,22,41,.35);display:flex;flex-direction:column;gap:8px}.guide:empty{display:none}
+.guide p{margin:0}.ghead{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;color:#C9D0E6}.ghead b{font-weight:700}.gx{background:none;border:0;color:#FFFFFF;font-size:18px;min-width:44px;min-height:36px;cursor:pointer}
+.gbar{height:5px;border-radius:3px;background:#3A4566;overflow:hidden}.gbar b{display:block;height:100%;background:#F5B93E}.gt{font:700 17px/1.3 'DM Sans',Arial,sans-serif}.gs{font-size:14.5px;line-height:1.45;color:#E2E6F3}.gs span{color:#F5B93E;font-weight:700}
+.gnav{display:flex;justify-content:space-between;align-items:center}.gnext{background:#F5B93E;color:#17213B;border:0;border-radius:18px;font-weight:700;font-size:14px;min-height:36px;padding:0 16px;cursor:pointer}.gnext:focus-visible,.glink:focus-visible{outline:3px solid #FFFFFF;outline-offset:2px}.gaway{font-size:13px;color:#F5B93E}.guide.gdock:has(.gmini){position:sticky;top:8px}.gact{align-self:flex-start;background:#FFFFFF;color:#17213B;border:0;border-radius:18px;font-weight:700;font-size:15px;min-height:40px;padding:0 18px;cursor:pointer}.gact:focus-visible{outline:3px solid #F5B93E;outline-offset:2px}.gfoot{border-top:1px solid #2E3858;padding-top:4px}.glink{align-self:flex-start;background:none;border:0;color:#C9D0E6;text-decoration:underline;font-size:13px;min-height:32px;padding:0;cursor:pointer}.gmini{background:none;border:0;color:#FFFFFF;font-weight:700;font-size:14px;min-height:36px;cursor:pointer;text-align:left}
+.guide:has(.gmini){width:auto;padding:6px 14px}
+.gpulse{outline:3px solid #F5B93E!important;outline-offset:3px;animation:gp 1.4s ease-in-out infinite}@keyframes gp{0%,100%{box-shadow:0 0 0 0 rgba(245,185,62,.55)}50%{box-shadow:0 0 0 8px rgba(245,185,62,0)}}@media (prefers-reduced-motion:reduce){.gpulse{animation:none}}
+.dhint{flex-basis:100%;margin:0;font-size:13px;color:var(--soft)}.dhint:empty{display:none}.demo button:disabled{opacity:.4;cursor:not-allowed}.demo button{min-height:44px;padding:0 16px;border-radius:22px;border:2px solid currentColor;background:transparent;color:var(--ink);font-weight:700}
+.stage{max-width:1240px;margin:0 auto;padding:12px max(4vw,16px) 48px;display:grid;gap:32px;align-items:start}
+@media(min-width:960px){.stage{grid-template-columns:400px minmax(0,1fr)}}
+.pgk{display:grid;grid-template-columns:1fr 1fr;gap:10px}.pgk .card{gap:2px}.pgk p{margin:0}.pgk .muted{font-size:14px}.pgv{font-size:30px;font-weight:700;line-height:1.15}
+.pgbar{height:8px;border-radius:4px;background:#E5E8F2;overflow:hidden;flex:1}.pgbar b{display:block;height:100%;background:#4F5BD5;border-radius:4px}.card>.pgbar{flex:none;width:100%}.ready{display:flex;gap:12px;align-items:flex-start;background:#DDF3EF;border:2px solid #0E7A6A;border-radius:18px;padding:14px 16px;color:#0B3D36}.ready p{margin:0;font-size:15px}.ready .rt{font-size:18px;font-weight:700;color:#0B5A4E;margin-bottom:2px}.rdy{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:#0E7A6A;color:#FFFFFF;font-weight:700;font-size:18px}
+.today2{display:flex;flex-direction:column;gap:8px;margin-top:6px}.t2h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.t2h .muted{font-size:14px}.t2list{padding:6px 14px 12px;gap:0}.t2row{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid #E3E7F0}.t2row .cnum{flex:none;margin-top:2px}.t2row .t2chk{align-self:center}.t2txt{flex:1;min-width:0}.t2txt p{margin:4px 0 0;font-size:15px;line-height:1.35}.t2row.y .t2txt p{color:#556079}.t2oth{display:inline-block;margin-top:4px;font-size:14px;min-height:32px;padding:0}.t2acts{display:flex;flex-wrap:wrap;gap:0 16px;margin-top:2px}.t2acts .t2oth{min-height:32px;margin:0}.coach.urgent{background:#FDE7E4;color:#7A1A12;border:2px solid #B42318}.coach.urgent b{color:#7A1A12}
+.scr{position:relative}.nbanner{position:absolute;top:40px;left:10px;right:10px;z-index:20;display:flex;gap:10px;align-items:flex-start;text-align:left;background:rgba(250,251,255,.97);border:1px solid #D5DAE6;border-radius:18px;padding:10px 12px;box-shadow:0 10px 28px rgba(23,33,59,.25);font:inherit;font-size:14px;color:#17213B;cursor:pointer;animation:nbin .35s ease-out}.nbanner b{font-size:14px}.nbnow{color:#556079;font-size:12px}.nbic{flex:none;width:28px;height:28px;border-radius:7px;background:#4F5BD5;color:#FFFFFF;display:grid;place-items:center;font-size:15px}@keyframes nbin{from{transform:translateY(-24px);opacity:0}}@media (prefers-reduced-motion:reduce){.nbanner{animation:none}}
+.osdlg{position:absolute;inset:0;z-index:30;background:rgba(23,33,59,.35);display:grid;place-items:center;padding:24px}.osbox{background:#F7F7F9;border-radius:16px;width:270px;text-align:center;overflow:hidden}.osbox p{margin:0;padding:14px 16px 0;font-size:15px}.osbox p+p{padding-top:6px;padding-bottom:14px;font-size:13px;color:#3A3F4E}.osbtns{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid #D0D3DC}.osbtns button{background:none;border:0;min-height:44px;font:inherit;font-size:16px;color:#2F6FE0;cursor:pointer}.osbtns button+button{border-left:1px solid #D0D3DC}
+.nlist{gap:0}.nrow{padding:10px 0;border-bottom:1px solid #E3E7F0}.nrow:last-child{border-bottom:0}.nrow p{margin:2px 0 0;font-size:14px}
+.wbadges{margin-top:6px}
+.fitwhy{margin:2px 0 4px;font-size:13.5px;font-weight:700;color:#0B6B5D}.t2txt .fitwhy{margin:3px 0 0}
+.art{display:block;width:100%;height:auto;flex:none}.art.spot{width:96px;height:96px;margin:4px 0 -4px}.aico{width:14px;height:14px;margin-right:4px;vertical-align:-2px}.tag{display:inline-flex;align-items:center}
+.dq{white-space:pre-line}
+.nbadge.rf{background:#D92D20}.gsnote{margin:0 0 6px;font-size:14px;color:#B42318;font-weight:700;display:flex;align-items:center;gap:8px;justify-content:center}.rdot{width:10px;height:10px;border-radius:50%;background:#D92D20}.btn:disabled{opacity:.45;cursor:not-allowed}
+.opt{position:relative}.tip{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:8px;border-radius:50%;border:1.5px solid currentColor;font:700 12px/1 Georgia,serif;font-style:italic;vertical-align:1px;opacity:.75}.tipb{display:none;position:absolute;left:12px;right:12px;bottom:calc(100% + 6px);background:#17213B;color:#FFFFFF;font-size:13px;font-weight:600;padding:8px 10px;border-radius:10px;z-index:5;text-align:left}.opt:hover .tipb,.opt:focus-visible .tipb{display:block}
+.hmsg{margin:4px 0 0;font-size:14px;color:#0B5A4E;background:#DDF3EF;border-radius:10px;padding:6px 10px}.optn{font-size:12.5px;color:#556079;margin-left:6px}.t2chk{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #3A3FA8;background:#FFFFFF;color:#17213B;font-size:20px;font-weight:700;display:grid;place-items:center;padding:0;cursor:pointer}.t2chk.y{background:#5FC7B4;border-color:#5FC7B4}.t2chk:focus-visible{outline:3px solid #17213B;outline-offset:2px}
+.pgmini{display:flex;flex-direction:column;gap:8px;margin-top:6px}.pgmini .card{padding:12px 14px;gap:8px}.pgtop{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.pgtop b{font-size:18px}.pgtop .muted{font-size:14px}.pgmini .pgv{font-size:26px}.pgwk{flex-direction:row!important;flex-wrap:wrap;justify-content:space-between;font-size:15px}.pgwk .muted{width:100%;font-size:14px}.pgw{display:flex;align-items:center;gap:10px;font-size:15px}.pgw span:first-child{width:62px}.pgw span:last-child{width:40px;text-align:right}
+.lbl{font-size:13px;font-weight:700;color:var(--soft);margin:0 0 8px}
+.tsh{display:flex;align-items:center;gap:10px;font:700 24px/1.2 'DM Sans',Arial,sans-serif;margin:32px 0 12px;scroll-margin-top:12px}#dashSec{margin-top:0}.tsh+.lbl{margin-top:-6px}.tnum{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#4F5BD5;color:#FFFFFF;font-size:16px}
+/* phone */
+.phone{width:min(400px,100%);height:800px;max-height:calc(100svh - 40px);min-height:640px;margin:0 auto;background:#17213B;border-radius:46px;padding:12px;box-shadow:0 24px 48px -24px rgba(0,0,0,.45)}
+.scr{height:100%;background:#F3F5FA;color:#17213B;border-radius:36px;display:flex;flex-direction:column;overflow:hidden}
+.sb{display:flex;justify-content:space-between;align-items:center;padding:14px 26px 6px;font:700 15px 'DM Sans',Arial,sans-serif}
+.sb i{display:inline-block;width:24px;height:11px;border:2px solid #17213B;border-radius:3px;position:relative}
+.sb i::after{content:"";position:absolute;inset:1px 5px 1px 1px;background:#17213B;border-radius:1px}
+.body{flex:1;overflow:auto;padding:8px 20px 20px;display:flex;flex-direction:column;gap:14px}
+.whead{position:sticky;top:-8px;z-index:2;margin:-8px -20px 0;padding:8px 20px 10px;background:#F3F5FA;box-shadow:0 6px 8px -8px rgba(23,33,59,.25)}
+.dnote{background:#FFFFFF;border:2px solid #E3E7F0;border-radius:20px;padding:0 16px}
+.dnote summary{cursor:pointer;min-height:48px;display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:16px;list-style:none}
+.dnote summary::-webkit-details-marker{display:none}
+.dnote summary::after{content:"Show";font-size:14px;color:#3A3FA8;text-decoration:underline}
+.dnote[open] summary::after{content:"Hide"}
+.dnote>p{margin:0 0 16px;font-size:17px}.dnote .dbody{display:flex;flex-direction:column;gap:8px;padding-bottom:16px}.dnote .dbody p{margin:0}.dnote .dbody .plantxt{font-size:16px;padding-bottom:10px;border-bottom:1px solid #E3E7F0;margin-bottom:2px}.dnote .dbody .dochead h3{margin:0}
+.ah{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ah h2{font-size:26px;line-height:1.1}
+.muted{color:#556079;font-size:15px;margin:0}
+.big{font-family:'DM Sans',Arial,sans-serif;font-size:30px;line-height:1.1;font-weight:700;margin:0}
+.btn{min-height:48px;border:0;border-radius:24px;background:#3A3FA8;color:#FFFFFF;font-weight:700;padding:0 20px}
+.btn.alt{background:#4F5BD5;color:#FFFFFF}
+.btn.ghost{background:transparent;color:#3A3FA8;border:2px solid #3A3FA8}
+.link{background:none;border:0;color:#3A3FA8;text-decoration:underline;font-weight:700;min-height:44px;padding:0 4px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{min-height:52px;text-align:left;padding:0 18px;border-radius:16px;border:2px solid #D5DAE6;background:#FFFFFF;color:#17213B;font-weight:600}
+.opt.on{border-color:#17213B;background:#DDF3EF}.aifound{margin:0 0 6px!important;font:700 12px/1.2 'Nunito Sans',Arial,sans-serif;color:#4F5BD5;letter-spacing:.02em}.ffnote{margin:0 0 6px;align-self:flex-start;font:700 12px/1 'Nunito Sans',Arial,sans-serif;color:#4F5BD5;background:#E9EDFB;border-radius:10px;padding:5px 9px}
+.prog{height:6px;background:#D5DAE6;border-radius:3px}.prog b{display:block;height:100%;background:#4F5BD5;border-radius:3px}
+.card{background:#FFFFFF;border:2px solid #E3E7F0;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.tag{align-self:flex-start;font-size:13px;font-weight:700;border-radius:10px;padding:2px 10px;background:#DDF3EF;color:#0E7A6A}
+.tag.sleep{background:#F1E6F8;color:#6A3A8C}.tag.eat{background:#E5E7FB;color:#3A3FA8}
+.card h3{font-size:19px;line-height:1.25}
+.why{font-size:14px;color:#556079;margin:0}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:#FFFFFF;border:2px solid #E3E7F0;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.stat .k{font-size:13px;color:#556079}
+.stat .v{font-family:'DM Sans',Arial,sans-serif;font-size:24px;font-weight:700;line-height:1.15}
+.stat .v small{font-size:14px;font-weight:600;color:#556079}
+.stat .n{font-size:12.5px;color:#556079;line-height:1.3}
+.spot{background:#DDF3EF;border-radius:16px;padding:12px 14px}.spotl{margin:6px 0;padding-left:18px;display:flex;flex-direction:column;gap:4px}.spot p{margin:0}
+.spot b{color:#0E7A6A}
+.dots{display:grid;grid-template-columns:repeat(7,minmax(0,40px));gap:4px;align-items:center}
+.dot{width:100%;height:auto;aspect-ratio:1;border-radius:50%;border:2px solid #D5DAE6;background:#FFFFFF;display:grid;place-items:center;font-size:clamp(8px,2.2vw,9px);letter-spacing:-.4px;line-height:1;font-weight:700;color:#556079;padding:0}
+.dot.y{background:#5FC7B4;border-color:#5FC7B4;color:#17213B}
+.dot.now{border:3px solid #3A3FA8;color:#3A3FA8}
+.tnow{margin:0;font-size:14px;color:#3A3FA8;font-weight:600}.tnow.done{color:#0E7A6A;font-weight:700}
+.brand{margin:0 0 2px;font:700 13px 'DM Sans',Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#4F5BD5}.today{margin:0;font:700 15px 'DM Sans',Arial,sans-serif;color:#17213B}
+.dot:disabled{cursor:default}
+.auto{font-size:13px;color:#0E7A6A;font-weight:700;margin:0}
+.rate{display:flex;gap:6px}.rate button{flex:1;min-height:44px;border-radius:12px;border:2px solid #D5DAE6;background:#FFFFFF;color:#17213B;font-weight:700}
+.rate button.on{background:#17213B;color:#F3F5FA;border-color:#17213B}
+.out{font-size:13px;font-weight:700;border-radius:10px;padding:2px 10px;align-self:flex-start;background:#17213B;color:#F3F5FA}
+.out.Smaller,.out.Swapped{background:#4F5BD5;color:#17213B}.out.Stays{background:#D5DAE6;color:#17213B}.out.Waiting{background:#FFE2A8;color:#17213B}
+.otxt{width:100%;min-height:52px;border-radius:16px;border:2px solid #17213B;padding:0 14px;font:600 17px 'Nunito Sans',Arial,sans-serif;background:#FFFFFF;color:#17213B}
+.zip{width:100%;min-height:56px;border-radius:16px;border:2px solid #17213B;padding:0 16px;font:700 24px 'DM Sans',Arial,sans-serif;letter-spacing:.08em;background:#FFFFFF;color:#17213B}
+.err{color:#3A3FA8;font-size:14px;font-weight:700;margin:0}
+.tabs{display:flex;border-top:2px solid #E3E7F0;background:#FFFFFF;padding:0 14px}
+.tabs button{flex:1 1 0;min-width:0;min-height:60px;line-height:1.2;text-align:center;border:0;background:none;font-weight:700;font-size:13px;color:#556079;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:6px 4px}
+.tabs button::before{content:"";width:22px;height:3px;border-radius:2px;background:transparent}
+.tabs button.on{color:#17213B}.tabs button.on::before{background:#4F5BD5}
+.other{align-self:flex-start;background:none;border:0;color:#3A3FA8;font-weight:700;font-size:14px;text-decoration:underline;min-height:44px;padding:0}
+.card.flash{border-color:#4F5BD5}
+.sh{font-size:15px;font-weight:700;margin:6px 0 0}
+.li{border-top:1px solid #E3E7F0;padding:10px 0;font-size:15px}
+.li .meta{font-size:13px;color:#556079}
+.feel{display:flex;gap:6px}
+.feel button{flex:1;min-height:60px;border-radius:12px;border:2px solid #D5DAE6;background:#FFFFFF;color:#17213B;font-weight:700;font-size:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 2px}
+.feel button b{font:700 18px 'DM Sans',Arial,sans-serif}
+.feel button.on{background:#17213B;color:#F3F5FA;border-color:#17213B}
+.medals{display:flex;flex-wrap:wrap;gap:10px}
+.medal{display:flex;flex-direction:column;align-items:center;gap:6px;width:74px;text-align:center;font-size:12px;font-weight:700;line-height:1.2;color:#17213B}
+.medal i{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:700 16px 'DM Sans',Arial,sans-serif;font-style:normal;background:#5FC7B4;color:#17213B;box-shadow:inset 0 0 0 4px #F3F5FA,0 0 0 2px #5FC7B4}
+.medal.perfect i{background:#4F5BD5;box-shadow:inset 0 0 0 4px #F3F5FA,0 0 0 2px #4F5BD5}
+.medal.trio i{background:#17213B;color:#7C86E8;box-shadow:inset 0 0 0 4px #F3F5FA,0 0 0 2px #17213B}
+.medal.streak i{background:#FFD76A;box-shadow:inset 0 0 0 4px #F3F5FA,0 0 0 2px #E8B54A}
+.earned{background:#FFFFFF;border:2px solid #4F5BD5;border-radius:20px;padding:16px;display:flex;flex-direction:column;gap:12px}
+@media(prefers-reduced-motion:no-preference){.scr.anim .earned .medal i{animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}.scr.anim .earned .medal:nth-child(2) i{animation-delay:.12s}.scr.anim .earned .medal:nth-child(3) i{animation-delay:.24s}.scr.anim .earned .medal:nth-child(4) i{animation-delay:.36s}@keyframes pop{from{transform:scale(.3);opacity:0}}}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:40px;padding:0 14px;border-radius:20px;border:2px solid #D5DAE6;background:#FFFFFF;color:#17213B;font-weight:600;font-size:14px}.chips button.on{background:#4F5BD5;border-color:#4F5BD5}
+.more{display:grid;grid-template-columns:1fr 1fr;gap:8px}.more.one{grid-template-columns:1fr}.hdnote{border-left:4px solid #4F5BD5;gap:6px}.hdnote .dq{margin:0;font-style:italic;font-size:15px;line-height:1.45;white-space:pre-line}
+.hdchg{margin-top:6px;gap:8px}.more .btn{padding:0 10px;font-size:14px;line-height:1.2}.more.small .btn{min-height:40px;font-size:13px;border-width:1.5px;font-weight:700}
+.how{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:12px;font-size:15.5px}.how li::marker{font-weight:700;color:#4F5BD5}
+.coach{background:#17213B;color:#E6EAF5;border-radius:18px;padding:14px 16px;font-size:15px}
+.coach b{color:#7C86E8}
+input.wrf{width:100%;min-height:48px;border-radius:14px;border:2px solid #17213B;padding:0 14px;font:16px 'Nunito Sans',Arial,sans-serif;background:#FFFFFF;color:#17213B;margin:4px 0 12px}.wrrow{display:flex;gap:10px}.wrrow>div{flex:1}.wrrow>div.wrz{flex:0 0 110px}
+textarea{width:100%;min-height:140px;border-radius:16px;border:2px solid #17213B;padding:12px;font:16px/1.4 'Nunito Sans',Arial,sans-serif;background:#FFFFFF;color:#17213B;resize:vertical}
+.foot{display:flex;gap:8px;padding:10px 16px 16px;border-top:2px solid #E3E7F0;background:#F3F5FA}
+.foot button{flex:1}
+/* doctor view */
+.doc{background:#FFFFFF;color:#17213B;border-radius:24px;padding:clamp(18px,3vw,32px);display:flex;flex-direction:column;gap:22px;border:2px solid #D5DAE6}
+.dh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;align-items:baseline;border-bottom:2px solid #17213B;padding-bottom:14px}
+.dh h2{font-size:clamp(24px,3vw,32px)}
+.pdata{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:10px 0 14px;padding:10px 12px;border-radius:12px;background:var(--paper,#F3F5FA);font-size:14px}.pdata .btn{width:auto;padding:8px 14px;margin:0;font-size:14px}.pdata input{width:4.5em;margin-left:4px;padding:6px 8px;font:inherit;border:1px solid #9AA3C2;border-radius:8px}.pdata .err{color:#B3261E}.pdata select{margin-left:4px;padding:6px 8px;font:inherit;border:1px solid #9AA3C2;border-radius:8px;background:#FFFFFF}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(8.5em,1fr));gap:12px}
+.kpi{background:#EEF1F7;border-radius:16px;padding:14px 16px}
+.kpi p{margin:0;font-size:14px;color:#556079}
+.kpi .v{font:700 30px/1.1 'DM Sans',Arial,sans-serif;color:#17213B;white-space:nowrap}
+.kpi .d{font-size:14px;font-weight:700;color:#0E7A6A}
+.stbar{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px;border-radius:18px;padding:16px 18px;border:2px solid var(--sc);background:var(--sb)}
+.stbar .small{margin:0}
+.stb{display:flex;align-items:center;gap:10px;margin:2px 0;font:700 30px/1.1 'DM Sans',Arial,sans-serif;color:var(--sc)}
+.sdot{width:16px;height:16px;border-radius:50%;background:var(--sc);flex:none}
+.stv{margin:2px 0;font:700 30px/1.1 'DM Sans',Arial,sans-serif;color:#17213B}
+.smeter{position:relative;height:10px;border-radius:5px;background:#FFFFFF;margin:6px 0}
+.smeter b{position:absolute;inset:0 auto 0 0;border-radius:5px;background:var(--sc)}
+.smeter i{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:#17213B;border-radius:2px}
+.roster{display:flex;flex-direction:column;gap:12px}
+.roster h2{margin:0}.rsum{display:flex;flex-wrap:wrap;gap:8px}.rsum span{font-size:14px;font-weight:700;padding:4px 12px;border-radius:14px;color:var(--sc);background:var(--sb)}
+.rtab{width:100%;border-collapse:collapse;font-size:15px}.rtab th{text-align:left;font-size:13px;color:#556079;font-weight:600;padding:6px 10px;border-bottom:1px solid #D5DAE6}.rtab td{padding:10px;border-bottom:1px solid #EEF1F7;vertical-align:middle}
+.rtab tr.me td{background:#F3F4FD}.rtab a{color:#3A3FA8;font-weight:700}.rweek{display:flex;flex-direction:column;gap:4px;min-width:110px}.rbar{height:6px;border-radius:3px;background:#EEF1F7;overflow:hidden}.rbar b{display:block;height:100%;background:#4F5BD5}
+.rst{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--sc);background:var(--sb);padding:3px 10px;border-radius:12px;white-space:nowrap}.rst i{width:8px;height:8px;border-radius:50%;background:var(--sc)}
+@media(max-width:560px){.rtab thead{display:none}.rtab tr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:10px 0;border-bottom:1px solid #EEF1F7}.rtab td{border:0;padding:0 4px}.rtab td.rx{grid-column:1/-1;color:#556079;font-size:14px}.rtab td.rx.none{display:none}.rtab tr.me{background:#F3F4FD;border-radius:12px;padding:10px 6px}.rtab tr.me td{background:none}.rtab .madh{display:inline}}.madh{display:none}
+.st-ok{--sc:#0E7A6A;--sb:#DDF3EF}.st-pause{--sc:#3A3FA8;--sb:#E5E7FB}.st-warn{--sc:#8A5A00;--sb:#FFF1D6}.st-risk{--sc:#B42318;--sb:#FDE7E4}.st-new,.st-none{--sc:#556079;--sb:#EEF1F7}
+@media(max-width:520px){.stbar{grid-template-columns:minmax(0,1fr)}}
+.cols{display:grid;gap:20px}
+@media(min-width:700px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sec h3{font-size:19px;margin-bottom:8px}
+.labs{gap:0}.lab{padding:10px 0;border-top:1px solid #E3E7F0}.labtop{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.labtop>span:first-child{flex:1;min-width:0}.labv{flex:none}.labtop small{display:block;font-size:13px;color:#5B6478;font-weight:400}.labtop b{font-size:15px}.labv{font:700 16px 'DM Sans',Arial,sans-serif;white-space:nowrap;color:#17213B}.labv.hi{color:#C2410C}.labh{margin:4px 0 0;font-size:13px;color:#0E7A6A}
+.row{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #E3E7F0;font-size:15px}
+.row span:last-child{white-space:nowrap;font-weight:700;flex:none}
+.alert{background:#FFF1D6;border:2px solid #E8B54A;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.alert.info{background:#E5E7FB;border-color:#7C86E8}
+.nbadge{display:inline-block;background:#D93F5C;color:#FFFFFF;font:700 12px/1 'Nunito Sans',Arial,sans-serif;border-radius:10px;padding:4px 8px;vertical-align:middle;letter-spacing:.02em}
+.body.plan{gap:10px;padding-bottom:14px}.body.plan h2{font-size:24px}.body.plan .card{padding:12px 14px;gap:4px;border-radius:16px}.body.plan .card h3{font-size:18px;line-height:1.2}.body.plan .why{font-size:14px;line-height:1.35;margin:0}.body.plan .other{min-height:36px}.body.plan .btn{margin-top:2px}
+.dochead{display:flex;align-items:center;gap:12px}.dochead p,.dochead h3{margin:0}.docav{flex:none;width:52px;height:52px;border-radius:50%;box-shadow:0 0 0 2px #FFFFFF,0 0 0 4px #DDE2F7}
+.ailegend{color-scheme:light;color:#17213B;margin-top:14px;background:#FFFFFF;border:2px solid #B4237A;border-radius:18px;padding:14px 18px;max-width:900px}.ailegend h2{font-size:20px;margin:0 0 4px}.ailegend p{margin:0 0 8px}.ailegend ol{margin:0;padding-left:22px;display:grid;gap:4px}
+.ailong{margin-top:6px;padding-top:8px;border-top:1px dashed #B4237A}
+.aichip{display:inline-block;background:#B4237A;color:#FFFFFF;font:700 12px/1 'Nunito Sans',Arial,sans-serif;border-radius:10px;padding:4px 8px}
+
+
+.demo button#dAI{background:#0B1226;border-color:#0B1226;color:#FFFFFF}.demo button#dAI[aria-pressed=true]{background:#B4237A;border-color:#B4237A;color:#FFFFFF}
+.hprow{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:52px;background:#FFFFFF;border:2px solid #E3E7F0;border-radius:20px;padding:0 16px;font:700 16px 'Nunito Sans',Arial,sans-serif;color:#17213B;text-align:left;cursor:pointer}
+.hprow .hpopen{font-size:14px;color:#3A3FA8;text-decoration:underline}
+.hpsheet{gap:12px;animation:hpup .28s ease-out}@keyframes hpup{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}@media (prefers-reduced-motion:reduce){.hpsheet{animation:none}}.hphead{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-8px;margin:-8px -20px 0;padding:8px 20px 10px;background:#F3F5FA;z-index:2}.hphead h2{font-size:26px;margin:0}
+.hpx{width:44px;height:44px;border-radius:50%;border:2px solid #3A3FA8;background:#FFFFFF;color:#3A3FA8;font:700 18px/1 'Nunito Sans',Arial,sans-serif;cursor:pointer}
+.hpsheet .plantxt{font-size:17px;margin:0;padding-bottom:12px;border-bottom:1px solid #E3E7F0}.hpsheet .dochead h3{margin:0}.hpsheet p{margin:0}
+.chead{display:flex;align-items:center;gap:10px}.chead .tag{align-self:center}
+.cnum{flex:none;width:30px;height:30px;border-radius:8px;background:#4F5BD5;color:#FFFFFF;display:grid;place-items:center;font:700 15px 'DM Sans',Arial,sans-serif}
+.dq{font-style:italic}
+.dmsg{border-left:3px solid #4F5BD5;padding:2px 0 2px 10px}.dmsg p{margin:0;font-size:15px}.dmsg .muted{font-size:13px}
+.note{border-top:1px solid #E3E7F0;padding:10px 0;font-size:15px}
+.note .meta{font-size:13px;color:#556079}
+.flag{font-size:12px;font-weight:700;background:#E5E7FB;color:#3A3FA8;border-radius:8px;padding:1px 8px;margin-left:6px}
+.sum{background:#EEF1F7;border-radius:16px;padding:16px;font-size:15px}
+.sum p{margin:0 0 10px}
+.small{font-size:13px;color:#556079}
+.empty{font-size:15px;color:#556079;padding:8px 0}
+.bar{height:10px;background:#E3E7F0;border-radius:5px;margin-top:4px}.bar b{display:block;height:100%;border-radius:5px;background:#5FC7B4}
+@media(prefers-reduced-motion:no-preference){.scr.anim .body>*{animation:in .25s ease-out both}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<header class="top">
+<div>
+<h1>True North Health prototype</h1>
+<p>Click through as the patient on the phone. Press “Show care team view and report” to see what the doctor sees: the live view, which updates as you go, and the monthly report. All people, clinics and numbers are sample data.</p>
+</div>
+<div class="demo">
+<button id="dRestart" hidden>Get started</button>
+<button id="dCheck" hidden>Example check-in</button>
+<button id="dSkip" hidden>Finish plan</button>
+
+<button id="dTeam" class="primary" aria-pressed="false" aria-controls="teamSec">Show care team view and report</button>
+<button id="dAI" aria-pressed="false" aria-controls="aiLegend">Where AI lives</button><button id="dReset" title="Start the demo over from the beginning">↺ Reset demo</button>
+<p id="dHint" class="dhint" role="status" hidden></p>
+</div>
+<div id="aiLegend" class="ailegend" hidden><h2>Where AI lives</h2><p>These are the places AI does the work. Everything else (status, thresholds, safety holds) follows fixed rules the care team set.</p><ol>
+<li><b>Get started, “Other” answers:</b> AI matches the person’s own words to the plan. <span class="aichip">Planned</span> In this demo, typed answers are saved but don’t change the plan yet.</li>
+<li><b>Your starting point:</b> AI finds patterns in 28 days of wearable data, such as few steps after dinner.</li>
+<li><b>Each suggestion:</b> seeded by 50 diabetes plan experts. AI writes the nudge to fit the person’s day (dog, meal times, equipment, weather), choosing only from that expert library.</li>
+<li><b>Weekly check-in:</b> AI grows, holds or shrinks each habit based on what got done and how the week felt.</li>
+<li><b>I have a life change:</b> AI reads what changed and alerts the care team if necessary.</li>
+<li><b>Care team view and report:</b> AI drafts the monthly summary and the report’s one-line verdict. The doctor reviews both.</li>
+<li class="ailong"><b>* OVER TIME as people retest:</b> AI learns which habits, and how much adherence, lead to lower A1C and fasting insulin at the 90-day retest, then favors those suggestions for similar people. <span class="aichip">Later</span> Needs pilot lab results first; changes are reviewed by clinicians before they reach patients.</li>
+</ol></div>
+</header>
+
+<main class="stage solo" id="stage">
+<section aria-label="Patient app"><p class="lbl">Patient app</p><div class="phone"><div class="scr" id="app"></div></div></section>
+<section aria-label="Care team view" id="teamSec" hidden><h2 class="tsh" id="dashSec"><span class="tnum">1</span>Care team dashboard</h2><div class="doc" id="roster"></div><h2 class="tsh" id="detSec"><span class="tnum">2</span>Patient detail</h2><div class="doc" id="doc"></div><h2 class="tsh" id="repSec"><span class="tnum">3</span>Physician’s report</h2><p class="lbl">Monthly · sent automatically to the care team</p><div id="repEmpty" class="doc"><p class="empty" style="margin:0">No report yet. The first monthly report is sent after week 4. In the app, use “Skip to end of program (demo)” to see it.</p></div><iframe hidden id="repFrame" title="Monthly physician’s report" class="repframe" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;utf-8&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+&lt;title&gt;Care team monthly report&lt;/title&gt;
+&lt;meta name=&quot;x-embedded&quot; content=&quot;A mock-up of the monthly progress report a care team receives automatically for a patient in a prediabetes habit program. One printed-style page with an on-track status, adherence to suggestions, steps against baseline, heart rate and sleep changes, weekly check-ins, patient notes, safety checks, lab dates and a doctor review stamp. Sample data throughout.&quot;&gt;
+&lt;link rel=&quot;preconnect&quot; href=&quot;https://fonts.googleapis.com&quot;&gt;
+&lt;link href=&quot;https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700&amp;family=Nunito+Sans:wght@400;600;700&amp;display=swap&quot; rel=&quot;stylesheet&quot;&gt;
+&lt;style&gt;
+/* VOICE clinical and calm: a lab-report page a busy doctor scans in 30 seconds
+   IDEA the printed monthly report that lands in the clinic inbox, one sheet on a desk
+   PICTURE weekly steps against the patient&#x27;s own baseline, with completion under it
+   COLOUR AND TYPE white paper, navy ink, teal for improvement, indigo for review; DM Sans + Nunito Sans (the app&#x27;s own)
+   LAYOUT verdict and key figures first, chart, then suggestions, notes, safety, labs, sign-off */
+:root{color-scheme:light dark;--desk:light-dark(#E6EAF3,#0F1629);--paper:light-dark(#FFFFFF,#17213B);--ink:light-dark(#17213B,#E6EAF5);--soft:light-dark(#556079,#A9B4CC);--line:light-dark(#E3E7F0,#2A3654);--teal:light-dark(#0E7A6A,#5FC7B4);--tealbg:light-dark(#DDF3EF,#16343A);--ind:light-dark(#4F5BD5,#8F98F0);--indbg:light-dark(#E5E7FB,#252E58);--amb:light-dark(#8A5A00,#F0C060);--ambbg:light-dark(#FFF1D6,#3A3220);--bar:light-dark(#5FC7B4,#3FA897)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--desk);color:var(--ink);font:16px/1.55 &#x27;Nunito Sans&#x27;,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:&#x27;DM Sans&#x27;,Arial,sans-serif;margin:0}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.1;text-wrap:balance}
+h2{font-size:19px;line-height:1.3;margin-bottom:10px}
+p{margin:0}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(16px,4vw,48px) 12px 48px}
+.note{font-size:13px;color:var(--soft);margin:0 4px 10px}
+.sheet{background:var(--paper);border-radius:6px;box-shadow:0 1px 2px rgba(15,22,41,.08),0 18px 48px rgba(15,22,41,.12);padding:clamp(20px,5vw,56px)}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;padding-bottom:18px;border-bottom:2px solid var(--ink)}
+.top .k{font-size:13px;color:var(--soft)}
+.meta{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 20px;padding:14px 0 20px;border-bottom:1px solid var(--line);font-size:14px}
+.meta b{display:block;font-size:15px}
+.meta span{color:var(--soft);font-size:13px}
+.verdict{border-left:4px solid var(--teal);padding:4px 0 4px 16px;margin:0 0 22px}
+.status{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:0;margin:22px 0;border-radius:14px;overflow:hidden;border:2px solid var(--teal)}
+.st-main{background:var(--tealbg);padding:20px 22px;display:flex;flex-direction:column;gap:10px}
+.st-adh{padding:20px 22px;display:flex;flex-direction:column;gap:6px}
+.status .k{font-size:13px;color:var(--soft)}
+.st-badge{display:flex;align-items:center;gap:12px;font:700 clamp(30px,5vw,42px)/1.05 &#x27;DM Sans&#x27;,Arial,sans-serif;color:var(--teal)}
+.st-badge .dot{width:22px;height:22px;margin:0}
+.scale{display:flex;list-style:none;margin:0;padding:0;gap:6px;flex-wrap:wrap}
+.scale li{font-size:12.5px;font-weight:700;border-radius:12px;padding:3px 10px;color:var(--soft);border:1px solid var(--line);background:var(--paper)}
+.scale li.on{background:var(--teal);border-color:var(--teal);color:var(--paper)}
+.rule{font-size:12.5px;color:var(--soft);line-height:1.45}
+.big{font:700 clamp(44px,7vw,60px)/1 &#x27;DM Sans&#x27;,Arial,sans-serif}
+.meter{position:relative;height:14px;border-radius:7px;background:var(--line);margin:8px 0 4px}
+.meter b{position:absolute;inset:0 auto 0 0;border-radius:7px;background:var(--teal)}
+.meter i{position:absolute;top:-5px;bottom:-5px;width:3px;margin-left:-1px;background:var(--ink);border-radius:2px}
+.st-adh .d{font-size:13px;color:var(--soft)}
+.dot{flex:none;width:14px;height:14px;border-radius:50%;background:var(--teal);margin-top:6px}
+.verdict p{font-size:16.5px}
+.verdict b{color:var(--teal)}
+.appt{display:flex;gap:14px;align-items:flex-start;border:2px solid var(--teal);background:var(--tealbg);border-radius:14px;padding:16px 18px;margin:0 0 22px}.appt p{margin:0}.appt .k{font-size:13px;color:var(--soft)}.appt .at{font-size:19px;font-weight:700;color:var(--teal)}.appt .d{font-size:13.5px;color:var(--soft);margin-top:4px}.ack{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--teal);color:#fff;font-weight:700;font-size:18px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:26px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:14px}
+.kpi .k{font-size:13px;color:var(--soft)}
+.num{font-size:clamp(24px,3.4vw,32px);font-weight:700;line-height:1.15;white-space:nowrap}
+.kpi .d{font-size:13px;color:var(--soft)}
+.up{color:var(--teal);font-weight:700}
+.fig{position:relative;height:240px;margin:4px 0 6px}.fig&gt;svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px;color:var(--soft);margin-bottom:24px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:6px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:6px}
+section{padding:20px 0;border-top:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th{text-align:left;font-size:12.5px;color:var(--soft);font-weight:600;padding:0 10px 8px 0;border-bottom:1px solid var(--ink)}
+td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap;padding-right:0}
+@media (max-width:560px){td.r,th.r{white-space:normal}td,th{font-size:14px;padding-left:4px;padding-right:4px}}
+.pill{display:inline-block;font-size:12px;font-weight:700;border-radius:10px;padding:1px 8px;white-space:nowrap}
+.grew{background:var(--tealbg);color:var(--teal)}.stay{background:var(--indbg);color:var(--ind)}.flag{background:var(--ambbg);color:var(--amb)}
+.area{font-size:12.5px;color:var(--soft);display:block}
+.wk{display:flex;gap:4px;justify-content:flex-end}
+.wk span{width:22px;text-align:center;font-variant-numeric:tabular-nums;font-size:13px;color:var(--soft)}
+.wk span.hi{color:var(--ink);font-weight:700}
+ul.list{list-style:none;margin:0;padding:0}
+ul.list li{padding:9px 0;border-bottom:1px solid var(--line);font-size:14.5px}
+ul.list li:last-child{border-bottom:0}
+.when{font-size:12.5px;color:var(--soft);display:block}
+.ok::before{content:&quot;&quot;;display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--teal);margin-right:8px;vertical-align:1px}
+.discuss li{padding-left:0}
+.sign{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;margin-top:8px;padding:16px 18px;border-radius:12px;background:var(--indbg)}
+.sign p{font-size:14.5px}
+.btn{min-height:44px;border:0;border-radius:22px;background:var(--ind);color:#fff;font:700 15px &#x27;Nunito Sans&#x27;,Arial,sans-serif;padding:0 20px;cursor:pointer}
+.btn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.btn[aria-pressed=true]{background:var(--teal)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 20px;margin-top:22px;font-size:12.5px;color:var(--soft)}
+@media(max-width:700px){.meta,.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.status{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr);gap:0}}
+@media(max-width:600px){table{font-size:13px}.wk span{width:18px}}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class=&quot;wrap&quot;&gt;
+&lt;p class=&quot;note&quot;&gt;Mock-up · sample patient and clinic, not real data. Sent automatically to the care team on the 1st of each month.&lt;/p&gt;
+&lt;article class=&quot;sheet&quot;&gt;
+&lt;header class=&quot;top&quot;&gt;
+&lt;div&gt;&lt;p class=&quot;k&quot;&gt;Monthly progress report · True North Health&lt;/p&gt;&lt;h1&gt;Jason: on track, steps up 30%&lt;/h1&gt;&lt;/div&gt;
+&lt;div style=&quot;text-align:right&quot;&gt;&lt;p class=&quot;k&quot;&gt;Report period&lt;/p&gt;&lt;p style=&quot;font-weight:700&quot;&gt;Dec 2 – Dec 29, 2026&lt;/p&gt;&lt;p class=&quot;k&quot;&gt;Weeks 1–4 of 13&lt;/p&gt;&lt;/div&gt;
+&lt;/header&gt;
+&lt;div class=&quot;meta&quot;&gt;
+&lt;div&gt;&lt;span&gt;Patient&lt;/span&gt;&lt;b&gt;Jason, age 38&lt;/b&gt;&lt;/div&gt;
+&lt;div&gt;&lt;span&gt;Doctor&lt;/span&gt;&lt;b&gt;Dr. Priya Patel&lt;/b&gt;&lt;/div&gt;
+&lt;div&gt;&lt;span&gt;Clinic&lt;/span&gt;&lt;b&gt;Riverside Family Medicine&lt;/b&gt;&lt;/div&gt;
+&lt;div&gt;&lt;span&gt;Data from&lt;/span&gt;&lt;b&gt;Oura + weekly check-ins&lt;/b&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;status&quot; aria-label=&quot;Patient status&quot;&gt;
+&lt;div class=&quot;st-main&quot;&gt;
+&lt;p class=&quot;k&quot;&gt;Status&lt;/p&gt;
+&lt;p class=&quot;st-badge&quot;&gt;&lt;span class=&quot;dot&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;On track&lt;/p&gt;
+&lt;ol class=&quot;scale&quot; aria-label=&quot;Status scale&quot;&gt;
+&lt;li class=&quot;on&quot;&gt;On track&lt;/li&gt;&lt;li&gt;Needs attention&lt;/li&gt;&lt;li&gt;At risk&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p class=&quot;rule&quot;&gt;On track: adherence 60%+ and a check-in in the last 7 days. Needs attention: 40–59%, or 7–13 days since a check-in. At risk: under 40%, or 14+ days with no activity.&lt;/p&gt;
+&lt;/div&gt;
+&lt;div class=&quot;st-adh&quot;&gt;
+&lt;p class=&quot;k&quot;&gt;Adherence to suggestions, this month&lt;/p&gt;
+&lt;p class=&quot;big&quot;&gt;69%&lt;/p&gt;
+&lt;div class=&quot;meter&quot; role=&quot;img&quot; aria-label=&quot;69% adherence, target 70%&quot;&gt;&lt;b style=&quot;width:69%&quot;&gt;&lt;/b&gt;&lt;i style=&quot;left:70%&quot;&gt;&lt;/i&gt;&lt;/div&gt;
+&lt;p class=&quot;d&quot;&gt;Target 70% · &lt;span class=&quot;up&quot;&gt;rising: 57% → 67% → 71% → 81%&lt;/span&gt;&lt;/p&gt;
+&lt;p class=&quot;d&quot;&gt;58 of 84 suggested days done&lt;/p&gt;
+&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;verdict&quot;&gt;&lt;p&gt;&lt;b&gt;No action needed.&lt;/b&gt; Jason checked in all 4 weeks and his adherence rose every week. Steps are up 30% on his own baseline. Weight 214 lb, entered by Dr. Patel on Dec 1. Sleep is the hardest area. One note mentions knee soreness (week 1); he has not mentioned it since.&lt;/p&gt;&lt;/div&gt;
+
+&lt;div class=&quot;appt&quot; role=&quot;status&quot;&gt;&lt;span class=&quot;ack&quot; aria-hidden=&quot;true&quot;&gt;✓&lt;/span&gt;&lt;div&gt;&lt;p class=&quot;k&quot;&gt;Testing appointment&lt;/p&gt;&lt;p class=&quot;at&quot;&gt;Mar 1, 2027 · A1C and fasting insulin&lt;/p&gt;&lt;p&gt;Riverside Family Medicine · end of the 3-month program&lt;/p&gt;&lt;p class=&quot;d&quot;&gt;On course to be ready: 4 of 13 weeks done, all check-ins in. Lab order due by Feb 15. Jason sees “You’re ready for your testing appointment” in the app once he finishes week 13.&lt;/p&gt;&lt;/div&gt;&lt;/div&gt;
+&lt;div class=&quot;kpis&quot;&gt;
+&lt;div class=&quot;kpi&quot;&gt;&lt;p class=&quot;k&quot;&gt;Check-ins&lt;/p&gt;&lt;p class=&quot;num&quot;&gt;4 of 4&lt;/p&gt;&lt;p class=&quot;d&quot;&gt;Last on Dec 28&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;kpi&quot;&gt;&lt;p class=&quot;k&quot;&gt;Steps a day&lt;/p&gt;&lt;p class=&quot;num&quot;&gt;5,320&lt;/p&gt;&lt;p class=&quot;d&quot;&gt;&lt;span class=&quot;up&quot;&gt;+30%&lt;/span&gt; vs. baseline 4,100&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;kpi&quot;&gt;&lt;p class=&quot;k&quot;&gt;Weight&lt;/p&gt;&lt;p class=&quot;num&quot;&gt;214 lb&lt;/p&gt;&lt;p class=&quot;d&quot;&gt;Entered by Dr. Patel, Dec 1 · update monthly&lt;/p&gt;&lt;/div&gt;
+&lt;div class=&quot;kpi&quot;&gt;&lt;p class=&quot;k&quot;&gt;Next labs&lt;/p&gt;&lt;p class=&quot;num&quot;&gt;Mar 1&lt;/p&gt;&lt;p class=&quot;d&quot;&gt;A1C and fasting insulin&lt;/p&gt;&lt;/div&gt;
+&lt;/div&gt;
+
+&lt;h2&gt;Steps a day, by week, against his own baseline&lt;/h2&gt;
+&lt;div class=&quot;fig&quot;&gt;&lt;svg id=&quot;chart&quot; role=&quot;img&quot; aria-label=&quot;Weekly average steps: week 1 4,550, week 2 5,290, week 3 5,610, week 4 5,840, all above the 4,100 baseline. Adherence to suggestions: 57%, 67%, 71%, 81%.&quot;&gt;&lt;/svg&gt;&lt;/div&gt;
+&lt;div class=&quot;legend&quot;&gt;&lt;span&gt;&lt;i style=&quot;background:var(--bar)&quot;&gt;&lt;/i&gt;Average steps a day&lt;/span&gt;&lt;span&gt;&lt;i style=&quot;background:var(--ink);height:2px;border-radius:0;vertical-align:3px&quot;&gt;&lt;/i&gt;28-day baseline before the program&lt;/span&gt;&lt;span&gt;Percent under each week: adherence to suggestions&lt;/span&gt;&lt;/div&gt;
+
+&lt;section&gt;
+&lt;h2&gt;Activity and body signals, start of program vs. last 7 days&lt;/h2&gt;
+&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Measure&lt;/th&gt;&lt;th class=&quot;r&quot;&gt;Start&lt;/th&gt;&lt;th class=&quot;r&quot;&gt;Now&lt;/th&gt;&lt;th class=&quot;r&quot;&gt;Change&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody id=&quot;signals&quot;&gt;&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/section&gt;
+
+&lt;section&gt;
+&lt;h2&gt;Suggestions this month&lt;/h2&gt;
+&lt;table&gt;
+&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Suggestion&lt;/th&gt;&lt;th class=&quot;r&quot;&gt;Days done, wk 1–4&lt;/th&gt;&lt;th class=&quot;r&quot;&gt;Status&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+&lt;tbody id=&quot;sugs&quot;&gt;&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/section&gt;
+
+&lt;div class=&quot;cols&quot;&gt;
+&lt;section&gt;
+&lt;h2&gt;Weekly check-ins&lt;/h2&gt;
+&lt;ul class=&quot;list&quot; id=&quot;checkins&quot;&gt;&lt;/ul&gt;
+&lt;/section&gt;
+&lt;section&gt;
+&lt;h2&gt;Patient notes&lt;/h2&gt;
+&lt;ul class=&quot;list&quot; id=&quot;notes&quot;&gt;&lt;/ul&gt;
+&lt;/section&gt;
+&lt;/div&gt;
+
+&lt;div class=&quot;cols&quot;&gt;
+&lt;section&gt;
+&lt;h2&gt;Safety checks&lt;/h2&gt;
+&lt;ul class=&quot;list&quot;&gt;
+&lt;li class=&quot;ok&quot;&gt;No low-blood-sugar events reported&lt;/li&gt;
+&lt;li class=&quot;ok&quot;&gt;Not on glucose-lowering medication&lt;/li&gt;
+&lt;li class=&quot;ok&quot;&gt;No safety rules triggered this month&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/section&gt;
+&lt;section&gt;
+&lt;h2&gt;Labs&lt;/h2&gt;
+&lt;ul class=&quot;list&quot;&gt;
+&lt;li&gt;&lt;span class=&quot;when&quot;&gt;Dec 1, 2026 · at enrollment&lt;/span&gt;A1C 6.0% (prediabetes range) · fasting insulin 28 µIU/mL, elevated&lt;/li&gt;
+&lt;li&gt;&lt;span class=&quot;when&quot;&gt;Due Mar 1, 2027 · 90 days&lt;/span&gt;A1C and fasting insulin retest. Order due by Feb 15.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/section&gt;
+&lt;/div&gt;
+
+&lt;section&gt;
+&lt;h2&gt;Worth raising at the next visit&lt;/h2&gt;
+&lt;ul class=&quot;list discuss&quot;&gt;
+&lt;li&gt;Sleep is the hardest area: kept his wake time on 3–5 of 7 days. He says holiday mornings are hard.&lt;/li&gt;
+&lt;li&gt;Knee soreness mentioned in week 1. Walking has increased since, with no further mentions.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;/section&gt;
+
+&lt;div class=&quot;sign&quot;&gt;
+&lt;p id=&quot;signTxt&quot;&gt;Drafted by AI from wearable data and check-ins. &lt;b&gt;Waiting for review by Dr. Priya Patel.&lt;/b&gt;&lt;/p&gt;
+&lt;button class=&quot;btn&quot; id=&quot;rev&quot; aria-pressed=&quot;false&quot;&gt;Mark reviewed&lt;/button&gt;
+&lt;/div&gt;
+&lt;div class=&quot;foot&quot;&gt;&lt;span&gt;True North Health · habit coaching summary for the care team&lt;/span&gt;&lt;span&gt;Page 1 of 1&lt;/span&gt;&lt;/div&gt;
+&lt;/article&gt;
+&lt;/div&gt;
+&lt;script&gt;
+{
+const esc=v=&gt;String(v).replace(/[&amp;&lt;&gt;&quot;&#x27;]/g,c=&gt;({&#x27;&amp;&#x27;:&#x27;&amp;amp;&#x27;,&#x27;&lt;&#x27;:&#x27;&amp;lt;&#x27;,&#x27;&gt;&#x27;:&#x27;&amp;gt;&#x27;,&#x27;&quot;&#x27;:&#x27;&amp;quot;&#x27;,&quot;&#x27;&quot;:&#x27;&amp;#39;&#x27;}[c]));
+const weeks=[{w:1,steps:4550,pct:57,feel:&#x27;Good&#x27;,d:&#x27;Dec 7&#x27;},{w:2,steps:5290,pct:67,feel:&#x27;Good&#x27;,d:&#x27;Dec 14&#x27;},{w:3,steps:5610,pct:71,feel:&#x27;OK&#x27;,d:&#x27;Dec 21&#x27;},{w:4,steps:5840,pct:81,feel:&#x27;Good&#x27;,d:&#x27;Dec 28&#x27;}];
+const BASE=4100;
+const signals=[[&#x27;Steps a day&#x27;,&#x27;4,100&#x27;,&#x27;5,840&#x27;,&#x27;+1,740 (+42%)&#x27;],[&#x27;Strength training&#x27;,&#x27;0 min a week&#x27;,&#x27;25 min a week&#x27;,&#x27;+25 min&#x27;],[&#x27;Weight (entered by care team)&#x27;,&#x27;214 lb&#x27;,&#x27;–&#x27;,&#x27;Entered Dec 1; update due Jan 1&#x27;],[&#x27;Resting heart rate&#x27;,&#x27;72 bpm&#x27;,&#x27;70 bpm&#x27;,&#x27;−2 bpm&#x27;],[&#x27;HRV&#x27;,&#x27;34 ms&#x27;,&#x27;37 ms&#x27;,&#x27;+3 ms&#x27;],[&#x27;Sleep a night&#x27;,&#x27;6 h 20 min&#x27;,&#x27;6 h 40 min&#x27;,&#x27;+20 min&#x27;],[&#x27;Sleep score (Oura)&#x27;,&#x27;68&#x27;,&#x27;72&#x27;,&#x27;+4&#x27;],[&#x27;Bedtime varies by&#x27;,&#x27;±70 min&#x27;,&#x27;±40 min&#x27;,&#x27;30 min steadier&#x27;]];
+const sugs=[{a:&#x27;Movement&#x27;,t:&#x27;Dog walk after dinner, plus 10 minutes after lunch&#x27;,was:&#x27;Started as: take the dog 10 extra minutes after dinner&#x27;,days:[5,6,6,6],s:&#x27;Grew in wk 3&#x27;,c:&#x27;grew&#x27;},{a:&#x27;Sleep&#x27;,t:&#x27;Wake within 30 minutes of 7:00, weekends too&#x27;,was:&#x27;&#x27;,days:[3,3,4,5],s:&#x27;Kept the same&#x27;,c:&#x27;stay&#x27;},{a:&#x27;Eating&#x27;,t:&#x27;Sweet drinks only on weekends&#x27;,was:&#x27;Started as: seltzer instead of your daily soda&#x27;,days:[4,5,5,6],s:&#x27;Grew in wk 3&#x27;,c:&#x27;grew&#x27;}];
+const notes=[{d:&#x27;Week 1 · Dec 7&#x27;,t:&#x27;Walked the dog 6 nights last week. Knee felt a little sore on Friday.&#x27;,f:&#x27;Mentions pain&#x27;},{d:&#x27;Week 3 · Dec 21&#x27;,t:&#x27;Holidays are busy. Mornings are the hardest.&#x27;,f:&#x27;&#x27;}];
+document.getElementById(&#x27;signals&#x27;).innerHTML=signals.map(r=&gt;`&lt;tr&gt;&lt;td&gt;${esc(r[0])}&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;${esc(r[1])}&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;&lt;b&gt;${esc(r[2])}&lt;/b&gt;&lt;/td&gt;&lt;td class=&quot;r up&quot;&gt;${esc(r[3])}&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;);
+document.getElementById(&#x27;sugs&#x27;).innerHTML=sugs.map(x=&gt;`&lt;tr&gt;&lt;td&gt;&lt;span class=&quot;area&quot;&gt;${esc(x.a)}&lt;/span&gt;${esc(x.t)}${x.was?`&lt;span class=&quot;area&quot;&gt;${esc(x.was)}&lt;/span&gt;`:&#x27;&#x27;}&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;&lt;div class=&quot;wk&quot;&gt;${x.days.map(n=&gt;`&lt;span class=&quot;${n&gt;=5?&#x27;hi&#x27;:&#x27;&#x27;}&quot;&gt;${n}&lt;/span&gt;`).join(&#x27;&#x27;)}&lt;/div&gt;&lt;/td&gt;&lt;td class=&quot;r&quot;&gt;&lt;span class=&quot;pill ${x.c}&quot;&gt;${esc(x.s)}&lt;/span&gt;&lt;/td&gt;&lt;/tr&gt;`).join(&#x27;&#x27;);
+document.getElementById(&#x27;checkins&#x27;).innerHTML=weeks.map(x=&gt;`&lt;li&gt;&lt;span class=&quot;when&quot;&gt;Week ${x.w} · ${esc(x.d)}&lt;/span&gt;Feels &lt;b&gt;${esc(x.feel)}&lt;/b&gt; · ${x.pct}% adherence&lt;/li&gt;`).join(&#x27;&#x27;);
+document.getElementById(&#x27;notes&#x27;).innerHTML=notes.map(n=&gt;`&lt;li&gt;&lt;span class=&quot;when&quot;&gt;${esc(n.d)}${n.f?` · &lt;span class=&quot;pill flag&quot;&gt;${esc(n.f)}&lt;/span&gt;`:&#x27;&#x27;}&lt;/span&gt;${esc(n.t)}&lt;/li&gt;`).join(&#x27;&#x27;);
+const s=document.getElementById(&#x27;chart&#x27;);
+const css=v=&gt;getComputedStyle(document.documentElement).getPropertyValue(v).trim()||&#x27;#000&#x27;;
+const draw=()=&gt;{const W=s.clientWidth,H=s.clientHeight;if(!W)return;const top=26,bot=52,left=W&lt;520?8:56,right=8,max=7000,ch=H-top-bot,y=v=&gt;top+ch*(1-v/max),n=weeks.length,gw=(W-left-right)/n,bw=Math.min(84,gw*.56);
+let g=&#x27;&#x27;;
+if(W&gt;=520)for(const t of [0,2000,4000,6000])g+=`&lt;text x=&quot;${left-10}&quot; y=&quot;${y(t)+4}&quot; text-anchor=&quot;end&quot; font-size=&quot;12&quot; fill=&quot;${css(&#x27;--soft&#x27;)}&quot;&gt;${t.toLocaleString()}&lt;/text&gt;&lt;line x1=&quot;${left}&quot; x2=&quot;${W-right}&quot; y1=&quot;${y(t)}&quot; y2=&quot;${y(t)}&quot; stroke=&quot;${css(&#x27;--line&#x27;)}&quot;/&gt;`;
+weeks.forEach((x,i)=&gt;{const cx=left+gw*i+gw/2;g+=`&lt;rect x=&quot;${cx-bw/2}&quot; y=&quot;${y(x.steps)}&quot; width=&quot;${bw}&quot; height=&quot;${y(0)-y(x.steps)}&quot; rx=&quot;5&quot; fill=&quot;${css(&#x27;--bar&#x27;)}&quot;/&gt;&lt;text x=&quot;${cx}&quot; y=&quot;${y(x.steps)-8}&quot; text-anchor=&quot;middle&quot; font-size=&quot;13&quot; font-weight=&quot;700&quot; fill=&quot;${css(&#x27;--ink&#x27;)}&quot;&gt;${x.steps.toLocaleString()}&lt;/text&gt;&lt;text x=&quot;${cx}&quot; y=&quot;${H-bot+20}&quot; text-anchor=&quot;middle&quot; font-size=&quot;12.5&quot; fill=&quot;${css(&#x27;--soft&#x27;)}&quot;&gt;Week ${x.w}&lt;/text&gt;&lt;text x=&quot;${cx}&quot; y=&quot;${H-bot+40}&quot; text-anchor=&quot;middle&quot; font-size=&quot;12.5&quot; font-weight=&quot;700&quot; fill=&quot;${css(&#x27;--teal&#x27;)}&quot;&gt;${x.pct}%&lt;/text&gt;`});
+g+=`&lt;line x1=&quot;${left}&quot; x2=&quot;${W-right}&quot; y1=&quot;${y(BASE)}&quot; y2=&quot;${y(BASE)}&quot; stroke=&quot;${css(&#x27;--ink&#x27;)}&quot; stroke-width=&quot;2&quot; stroke-dasharray=&quot;6 5&quot;/&gt;`;
+s.innerHTML=g};
+const ro=new ResizeObserver(draw);ro.observe(s);
+matchMedia(&#x27;(prefers-color-scheme: dark)&#x27;).addEventListener(&#x27;change&#x27;,draw);
+new MutationObserver(draw).observe(document.documentElement,{attributes:true,attributeFilter:[&#x27;data-theme&#x27;]});
+const b=document.getElementById(&#x27;rev&#x27;),t=document.getElementById(&#x27;signTxt&#x27;);
+b.addEventListener(&#x27;click&#x27;,()=&gt;{const on=b.getAttribute(&#x27;aria-pressed&#x27;)!==&#x27;true&#x27;;b.setAttribute(&#x27;aria-pressed&#x27;,String(on));b.textContent=on?&#x27;Reviewed&#x27;:&#x27;Mark reviewed&#x27;;t.innerHTML=on?&#x27;Drafted by AI from wearable data and check-ins. &lt;b&gt;Reviewed by Dr. Priya Patel, Jan 2, 2027.&lt;/b&gt;&#x27;:&#x27;Drafted by AI from wearable data and check-ins. &lt;b&gt;Waiting for review by Dr. Priya Patel.&lt;/b&gt;&#x27;});
+}
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+" data-end></iframe></section>
+</main>
+<script>
+{
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LEV={move:'Movement',sleep:'Sleep',eat:'Eating'};
+const QS=[
+{id:'active',area:'move',q:'How many days a week do you get at least 30 minutes of exercise?',note:'Brisk walking counts. The recommendation for adults is 150 minutes a week, about 30 minutes on 5 days.',o:[['little','None'],['some','1 to 2 days'],['3plus','3 to 4 days'],['5plus','5 or more days']],noOther:1},
+{id:'day',area:'move',q:'How do you spend most of your day?',o:[['office_sit','Sitting at a desk, in an office'],['home_sit','Sitting at a desk, at home'],['standdesk','At a standing desk'],['mix','A mix of sitting and standing'],['walk','On my feet or walking']],noOther:1},
+{id:'access',area:'move',q:'What exercise equipment do you have?',multi:true,note:'Choose all that apply: at home, at work or nearby.',o:[['weights','Weights or resistance bands'],['gym','A gym or fitness center'],['homeequip','Home fitness equipment','Treadmill, elliptical or stair climber'],['none','None of these']]},
+{id:'sleephrs',area:'sleep',q:'How many hours do you usually sleep?',o:[['lt6','Less than 6'],['6to7','6 to 7'],['7plus','7 or more']]},
+{id:'sleepfeel',area:'sleep',q:'How do you usually feel when you wake up?',o:[['rested','Rested and ready for the day'],['ok','Okay, but could be better'],['tired','Tired most mornings'],['exhausted','Exhausted, even after a full night']]},
+{id:'sleepblock',area:'sleep',q:'What gets in the way of sleep most?',o:[['screens','Phone or TV late at night'],['caffeine','Coffee or soda later in the day'],['mind','A busy mind or stress'],['schedule','An irregular schedule']]},
+{id:'meal',area:'eat',q:'Which meal is usually your biggest?',o:[['breakfast','Breakfast'],['lunch','Lunch'],['dinner','Dinner']]},
+{id:'drinks',area:'eat',q:'How many sodas or sweet drinks a day?',o:[['0','None'],['1','About one'],['2','Two or more']]},
+{id:'home',area:'eat',q:'Are at least 50% of your meals home-cooked?',o:[['yes','Yes'],['no','No, we eat out or get takeout more than half the time']]},
+{id:'meds',area:'safety',q:'Do you take insulin or another pill that lowers blood sugar?',o:[['yes','Yes'],['no','No'],['unsure','Not sure']],note:'Your care team reviews this before activity goals go up.'}];
+function norm(a){const x=Array.isArray(a.access)?a.access:[];const dm={office_sit:['office','sit'],home_sit:['home','sit'],none:['none','mix']}[a.day];if(dm)a={...a,work:dm[0],day:dm[1]};return{...a,dog:x.includes('dog')?'yes':(a.dog||'no'),stairs:x.includes('stairs')?'yes':(a.stairs||'no'),job:a.work==='none'?'no':(a.job||'yes')}}
+function lib(a){
+ a=norm(a);
+ if(Array.isArray(a.access)){const x=a.access;a={...a,weights:x.includes('weights')?'yes':'no',bands:x.includes('bands')?'yes':'no',gym:x.includes('gym')?'yes':'no',equip:x.includes('homeequip')?['home fitness equipment']:x.filter(v=>['treadmill','elliptical','stair climber'].includes(v))}}
+ const m=a.meal||'dinner',dog=a.dog==='yes',sits=a.day==='sit'||a.day==='mix';
+ const move=[{id:'walk',why:'Working muscles pull sugar out of the blood after you eat.',lv:dog?[`Take the dog for a 10-minute walk after ${m}`,`Take the dog for a 15-minute walk after ${m}`,`15-minute dog walk after ${m}, plus 10 minutes after ${m==='lunch'?'dinner':'lunch'}`,`15-minute walks after every meal`]:[`Walk 10 minutes after ${m}`,`Walk 15 minutes after ${m}`,`Walk 15 minutes after ${m} and 10 after ${m==='lunch'?'dinner':'lunch'}`,`15-minute walks after every meal`],sm:`An easy 10-minute walk after ${m}; around the house counts`,auto:true}];
+ move.push({id:'strength',why:'Muscle is the body’s biggest place to store sugar.',lv:a.weights==='yes'||a.bands==='yes'?['10 curls or band rows with morning coffee','10 curls and 10 squats with coffee','2 rounds of curls, squats and presses']:['10 wall push-ups with morning coffee','10 push-ups and 10 chair squats','2 rounds of push-ups, squats and lunges'],sm:a.weights==='yes'||a.bands==='yes'?'5 reps with morning coffee':'5 wall push-ups with morning coffee'});
+ if(a.work==='office'||a.work==='hybrid')move.push({id:'park',why:'Free steps with no extra time.',lv:['Park at the back of the lot at work','Park at the back for every errand','Park at the back and take the long way in, every trip'],sm:'Park one row farther back'});
+ if(a.day==='standdesk')move.push({id:'standbreak',why:'Moving, not just standing, is what pulls sugar out of the blood.',lv:['A 2-minute walk every hour while working','Walk during one call a day','A walking call or meeting twice a day'],sm:'A 2-minute walk at mid-afternoon'});
+ if(a.stairs==='yes')move.push({id:'stairs',why:'Short climbs use big leg muscles.',lv:['Take the stairs once a day on purpose','Two extra trips up the stairs','5 minutes of stair climbs'],sm:'One flight of stairs, once a day'});
+ const eq=(Array.isArray(a.equip)?a.equip:[]).filter(x=>x!=='none');const on=eq[0]==='home fitness equipment'?'on your treadmill, elliptical or stair climber':`on the ${eq[0]}`;
+ if(eq.length)move.push({id:'machine',why:'Steady movement after a meal lowers the blood sugar rise, rain or shine.',lv:[`10 easy minutes ${on} after ${m}`,`15 minutes ${on} after ${m}`,`20 minutes ${on}, 4 days a week`],sm:`5 easy minutes ${on}`});
+ if(a.gym==='yes')move.push({id:'gym',why:'A set time at the gym makes movement a routine, not a decision.',lv:['One 20-minute gym visit this week: easy pace on any machine','Two 20-minute gym visits this week','Two gym visits, with 10 minutes on the weight machines'],sm:'Drive to the gym and do 10 easy minutes'});
+ if(sits)move.push({id:'stand',why:'Breaking up sitting helps blood sugar all day.',lv:['Stand up once an hour while working','Stand for every call','Stand for every call and walk 2 minutes each hour'],sm:'Stand up at lunch and mid-afternoon'});
+ move.push({id:'phonewalk',why:'Pairing a walk with something you already do makes it stick.',lv:['Walk during one phone call a day','Walk during two phone calls a day','A 15-minute walk with a podcast or call every day'],sm:'Pace the room during one call'},
+  {id:'tv',why:'Short bursts of movement add up and lower blood sugar.',lv:['March in place or do squats during one TV break','Move during every TV break in one show','10 minutes of moving while you watch, every evening'],sm:'Stand up during one TV break'},
+  {id:'errand',why:'Turning a short drive into a walk adds steps without a workout.',lv:['Walk instead of drive for one short errand a week','Walk for two short errands a week','Walk for every errand under half a mile'],sm:'Walk to the mailbox or end of the street and back'});
+ const sleep=[];
+ if(a.wake&&a.wake!=='0')sleep.push({id:'wake',why:'A steady wake time sets your body clock, and blood sugar follows it.',lv:['Wake within 30 minutes of 7:00, weekends too','Wake within 15 minutes of 7:00, every day','Wake by 7:00 and get outside within 15 minutes'],sm:'Weekend alarm 30 minutes earlier than usual'});
+ sleep.push({id:'light',why:'Morning light sets your body clock for the day.',lv:['10 minutes of daylight within an hour of waking','15-minute morning walk outside','20-minute morning walk outside, every day'],sm:'Morning coffee by a bright window'},
+  {id:'phone',why:'Less late screen time means longer, deeper sleep.',lv:['Phone charges outside the bedroom','No screens in the last 30 minutes before bed','No screens in the last hour before bed'],sm:'Phone face down, across the room'},
+  {id:'caf',why:'Late caffeine cuts deep sleep.',lv:['No caffeine after 2 pm','No caffeine after noon','One caffeinated drink a day, before 10 am'],sm:'No caffeine after 4 pm'},
+  {id:'bedtime',why:'A regular bedtime gives you enough hours and steadier blood sugar the next day.',lv:['Same bedtime within 30 minutes, 5 nights a week','Same bedtime within 30 minutes, every night','In bed 7½ hours before your alarm, every night'],sm:'Pick a bedtime and keep it 3 nights this week'},
+  {id:'dim',why:'Dim light tells your body it’s time to make sleep hormones.',lv:['Dim the lights 30 minutes before bed','Dim the lights an hour before bed','Dim lights and a 10-minute wind-down routine every night'],sm:'Turn off the overhead light at bedtime'});
+ {const pr={screens:'phone',caffeine:'caf',mind:'dim',schedule:'bedtime'}[a.sleepblock],first=a.sleephrs==='lt6'||a.sleepfeel==='tired'||a.sleepfeel==='exhausted'?'bedtime':null;const rank=h=>h.id===pr?0:h.id===first?1:2;sleep.sort((p,q)=>rank(p)-rank(q))}
+ const eat=[];
+ if(a.drinks==='2')eat.push({id:'soda',why:'Sweet drinks cause the fastest blood sugar spikes.',lv:['Swap one soda a day for seltzer','Swap two sodas a day for seltzer','Sweet drinks only on weekends'],sm:'Swap one soda, three days this week'});
+ if(a.drinks==='1')eat.push({id:'soda',why:'Sweet drinks cause the fastest blood sugar spikes.',lv:['Seltzer instead of your daily soda','Sweet drinks only on weekends','No sweet drinks this week'],sm:'Seltzer instead of soda, three days this week'});
+ if(a.home==='no')eat.push({id:'cook',why:'Home-cooked meals usually have less sugar, salt and refined carbs than takeout.',lv:['Cook one more dinner at home this week','Cook dinner at home 3 nights a week','Cook at home most nights, with a meal plan on Sunday'],sm:'Swap one takeout meal for a simple home meal'});
+ eat.push({id:'protein',why:'Protein in the morning steadies blood sugar until lunch.',lv:['Eggs or Greek yogurt at breakfast','Protein at breakfast and lunch','A palm-size portion of protein at every meal'],sm:'Protein at breakfast twice this week'},
+  {id:'veg',why:'Fiber slows how fast sugar reaches the blood.',lv:['Add a vegetable to dinner','A vegetable at lunch and dinner','Half your plate vegetables at lunch and dinner'],sm:'Frozen vegetables with dinner twice this week'},
+  {id:'late',why:'Late eating keeps blood sugar high overnight.',lv:['Kitchen closed after 8 pm','Kitchen closed after 7:30 pm','Kitchen closed 3 hours before bed'],sm:'Kitchen closed after 9 pm'},
+  {id:'water',why:'Water before a meal helps you feel full sooner.',lv:['A glass of water before dinner','A glass of water before every meal','Water is your only drink with meals'],sm:'A glass of water before dinner, three days this week'},
+  {id:'snack',why:'Nuts or fruit raise blood sugar far less than chips or sweets.',lv:['Swap your afternoon snack for nuts or fruit','Nuts or fruit for every snack','Nuts or fruit for snacks, and no sweets on weekdays'],sm:'Swap one snack this week for nuts or fruit'});
+ return {move:move.slice(0,5),sleep:sleep.slice(0,5),eat:eat.slice(0,5)};
+}
+const NAME='Jason',DOC='Dr. Priya Patel',CLINIC='Riverside Family Medicine',LAB={date:'Dec 1, 2026',a1c:'6.0',ins:'28',fpg:'108',tg:'180',hdl:'38',next:'Mar 1, 2027'};
+const SAMPLE_ANS={active:'little',day:'office_sit',access:['weights'],dog:'yes',sleephrs:'6to7',sleepfeel:'tired',sleepblock:'screens',home:'yes',meal:'dinner',stairs:'no',dog:'yes',access:['weights'],drinks:'1',wake:'1',zip:'60614',meds:'no'};
+const LQ=[{id:'dog',area:'move',q:'Do you have a dog?',o:[['yes','Yes'],['no','No']]},
+{id:'stairs',area:'move',q:'Are there stairs at home or at work?',o:[['yes','Yes'],['no','No']]},
+{id:'wake',area:'sleep',q:'On weekends, when do you wake up?',o:[['0','Same time as weekdays'],['1','About an hour later'],['2','Two or more hours later']]},
+{id:'dinner',q:'What time do you usually eat dinner?',o:[['early','Before 6 pm'],['mid','6 to 7:30 pm'],['late','After 7:30 pm'],['varies','It varies a lot']]},
+{id:'barrier',q:'After week 1, what gets in the way most?',o:[['time','Not enough time'],['energy','Too tired'],['pain','Aches or pain'],['weather','Weather or dark evenings'],['motivation','Hard to stay motivated']]}];
+const LATER=LQ.map(q=>q.id);
+function QL(){return S.qset==='later'?LQ:QS.filter(q=>!q.when||q.when(S.ans))}
+const NSTART=QS.length;
+function nextQ(){if(S.qi<QL().length-1){S.qi++;return}if(S.qset==='later'||S.qset==='weight'){if(S.qset==='later')S.later=true;S.laterThanks=S.qset;S.qset='start';S.scr='home';return}S.scr=S.redo?'plan':'connect';S.qset='start'}
+function fresh(ans){return{scr:'home',qi:0,ans:{...ans},tracker:'Fitbit',week:1,day:1,act:{move:{i:0,l:ans&&ans.active==='3plus'?1:0,s:false},sleep:{i:0,l:0,s:false},eat:{i:0,l:0,s:false}},done:{move:[],sleep:[],eat:[]},auto:[],rate:{},why:{},hist:[],notes:[],approved:false,alerts:[],reviewed:false,last:null,flags:[],paused:false,redo:null,qset:'start',later:false,phys:{age:38,dur:3,w:[{d:'Dec 1',lb:214}]},pedit:false,dmsg:[{when:'Dec 1',t:'Prediabetes doesn’t mean diabetes. And '+NAME+', I don’t want to see you get there. It’s expensive, and dealing with it means your quality of life will decline. Please work with this program to adapt your lifestyle. Improvements to your sleep quality, diet, movement and stress are proven to keep patients from getting diabetes.\n\nWe will check in at 3 months, and you can always send me a note here on how you are doing.'}],dSeen:1,dDraft:''}}
+function rnd(seed){let s=seed%2147483647||7;return()=>(s=s*16807%2147483647)/2147483647}
+function cur(S,k){const L=lib(S.ans)[k];const a=S.act[k];const h=L[Math.min(a.i,L.length-1)];return{h,a,text:a.s?h.sm:h.lv[a.l]}}
+function fill(S,upto){const r=rnd(S.week*97+3),p={move:.86,sleep:.42,eat:.72};for(const k in p)for(let d=0;d<upto;d++)if(S.done[k][d]===undefined)S.done[k][d]=r()<p[k];for(let d=0;d<upto;d++)if(S.done.move[d]&&S.tracker&&cur(S,'move').h.auto&&!S.auto.includes(d))S.auto.push(d)}
+function count(S,k){return S.done[k].filter(Boolean).length}
+function defRate(n){return n>=5?'easy':n>=3?'ok':'hard'}
+function apply(S){
+ const L=lib(S.ans),res={};
+ for(const k in LEV){const a=S.act[k],c=cur(S,k),n=count(S,k),r=S.rate[k]||defRate(n),before=c.text,why=n<5?S.why[k]:null;let o;
+  const alt=k==='move'?L.move.findIndex(h=>h.id==='machine'||h.id==='stairs'):-1;
+  if(why==='unwell'){o='Stays';S.notes.push({t:`Check-in: felt unwell this week (${LEV[k].toLowerCase()}).`,when:`Week ${S.week} check-in`,med:true})}
+  else if(why==='dislike'){a.i=(a.i+1)%L[k].length;a.l=0;a.s=false;o='Swapped'}
+  else if(why==='weather'&&alt>-1&&alt!==a.i){a.i=alt;a.l=0;a.s=false;o='Swapped'}
+  else if(SMALLER.includes(why)&&!a.s){a.s=true;o='Smaller'}
+  else if(why==='woke'){if(S.why&&!S.notes.some(z=>z.t.startsWith('Check-in: woke'))&&S.week>=2)S.notes.push({t:'Check-in: woke up at night again (sleep).',when:`Week ${S.week} check-in`,med:false});o='Stays'}
+  else if(n>=5&&r!=='hard'){
+   if(a.s){a.s=false;o='Grows'}
+   else if(a.l<c.h.lv.length-1){if(k==='move'&&((S.ans.meds!=='no'&&!S.approved)||S.alerts.some(z=>!z.ok&&z.k==='hypo'))){o='Waiting';S.alerts.push({w:S.week,t:'Movement goal ready to go up. Patient takes glucose-lowering medication.'})}else{a.l++;o='Grows'}}
+   else{const was=a.i;a.i=Math.min(a.i+1,L[k].length-1);if(a.i>was){a.l=0;o='New'}else o='Stays'}
+  }else if(n>=3)o='Stays';
+  else if(!a.s){a.s=true;o='Smaller'}else{a.i=(a.i+1)%L[k].length;a.l=0;a.s=false;o='Swapped'}
+  res[k]={o,n,before,after:cur(S,k).text,r,msg:why?REASON[why][1]:COACH[o],why}}
+ const h={w:S.week,res,feel:S.feel||null,badges:[]};S.hist.push(h);const n=S.hist.length;h.badges.push({k:'done',t:`Week ${S.week} complete`,s:`W${S.week}`});if(n>=2)h.badges.push({k:'streak',t:`${n}-week streak`,s:`${n} wk`});for(const k in LEV)if(res[k].n===7)h.badges.push({k:'perfect',t:`Perfect week: ${LEV[k]}`,s:'7/7'});if(Object.values(res).every(r=>r.n>=5))h.badges.push({k:'trio',t:'All three, 5+ days',s:'3×'});S.badges=(S.badges||[]).concat(h.badges);S.feel=null;S.last=res;S.week++;S.day=1;S.done={move:[],sleep:[],eat:[]};S.auto=[];S.rate={};S.why={};S.swaps=0;S.harder=0;S.reviewed=false;
+}
+const RS={move:['busy','weather','forgot','unwell','dislike'],sleep:['late','screens','woke','forgot','dislike'],eat:['hungry','social','stress','schedule','dislike']};
+const SMALLER=['busy','late','social','stress','schedule'];
+const REASON={busy:['Busy days','Busy week. We made it smaller so it fits.'],weather:['Weather','Rain or cold got in the way, so here’s an indoor option.'],forgot:['Forgot','We moved the reminder to right after your cue.'],unwell:['Felt unwell','Rest first. We held this step, and your care team will see it.'],dislike:['Didn’t like it','Thanks for saying so. Trying something different.'],
+late:['Late nights or plans','Late nights happen. We made it smaller so it fits.'],screens:['Screens kept me up','We added a wind-down reminder 30 minutes before bed.'],woke:['Woke up at night','We kept this step. If it keeps happening, your care team will see it.'],
+hungry:['Hungry late at night','We added a filling snack earlier in the evening, so you’re less hungry later.'],social:['Eating out or social plans','Plans happen. We made it smaller so it fits nights out.'],stress:['Stress or emotional eating','Thanks for telling us. We made it smaller and added a tip for stressful days.'],schedule:['Late dinner or work schedule','We moved the time to fit when you eat dinner.']};
+const FEEL=['Rough','Low','OK','Good','Great'];
+const medal=b=>`<div class="medal ${b.k}"><i aria-hidden="true">${esc(b.s)}</i>${esc(b.t)}</div>`;
+const COACH={Grows:'That’s a habit now. Let’s stretch it a little.',Stays:'Halfway there. Same suggestion, same cue this week.',Smaller:'Busy week. We made it smaller so it fits.',Swapped:'This one didn’t fit your days, so we’re trying another.',New:'You’ve got this one. Keep it going, and here’s the next.',Waiting:'Nice work. Your care team will OK the next step first.'};
+function notStarted(){const S=fresh({});S.ans={};S.tracker='';S.started=false;S.scr='welcome';return S}
+let G={i:0,t0:0,seq:0,ev:{},lock:-1},gMin=false;
+function gev(n){G.seq++;G.ev[n]=G.seq}
+function since(...ns){return ns.some(n=>(G.ev[n]||0)>G.t0)}
+function anyToday(){const d=S.day-1;return Object.keys(LEV).some(x=>S.done[x]&&S.done[x][d])}
+function obSel(){const m={hdet:'#app .hpx',hplan:'#app .hpx',welcome:'#app [data-a=go]',connect:'#app [data-a=nowear]',note:'#app [data-a=send]',sent:'#app [data-a=plan1]',base:'#app .btn.alt',plan:'#app [data-a=start]',q:'#app [data-a=znext]',notif:S.notifPrompt?'#app [data-a=notifallow]':'#app [data-a=notifask]'};return m[S.scr]||'#none'}
+const GS=[
+ {h:'Open the app',t:'Jason’s concerning lab tests put him in the prediabetes range, and his doctor prescribes this plan',say:'Fewer than 5% of people diagnosed with prediabetes get referred to a prevention program. Here, the referral happens in the visit, in seconds.',sel:()=>'#none',ev:()=>since('touch')},
+ {h:'Show the 3-month program',t:'Tap “3-month program”',say:'What Dr. Patel prescribed, for 3 months, plus her notes to Jason. He can send the care team a note from here.',sel:()=>S.scr==='welcome'?'#app [data-a=hplan]':'#app [data-a=welcome]',ev:()=>since('hplan')},
+ {h:'Show health details',t:'Close it, then tap “Your health details”',say:'His labs, age and weight, all entered by the care team. A1C and fasting insulin get retested at 90 days.',sel:()=>S.scr==='welcome'?'#app [data-a=hdet]':'#app .hpx,#app [data-a=welcome]',ev:()=>since('hdet')},
+ {h:'Do initial onboarding',t:'Close it, tap “Get started”, answer the 10 questions, tap “I don’t have one”, turn on notifications, then Start week 1',say:'Ten quick questions: three about how he moves, three about sleep, three about eating, plus one safety question. No tracker? One tap and the care team mails him a Fitbit. Turning on reminders is part of setup: one nudge at the moment each habit fits his day.',sel:obSel,st:()=>S.started===true},
+ {h:'See suggestions',t:'Check one off, then tap “I’m motivated” or “Give me something else”',say:'Three small suggestions a day: movement, sleep, eating, each showing why it was picked from his answers: he has a dog, dinner is his biggest meal. Five options for each. One tap swaps it, one tap makes it harder. On blood-sugar medicine, the care team approves a harder movement goal first.',sel:()=>['hplan','hdet'].includes(S.scr)?'#app .hpx':S.scr!=='welcome'?'#app .tabs button:first-child':anyToday()?'#app [data-a=harder]':'#app .t2chk',ev:()=>anyToday()&&since('harder','other'),st:()=>S.hist.length>0||!!S.planDone},
+ {h:'Weekly check-in',t:'Tap “Check in”, then “Skip to end of week”, then “Start check-in” and answer it',say:'At the end of each week, two minutes: how did it go, what got in the way. AI grows, holds or shrinks each suggestion for next week.',sel:()=>S.scr==='welcome'?'#app .body > .btn.alt':S.scr==='home'?(S.day>7?'#app [data-a=ci]':'#app [data-a=next]'):['ci','result'].includes(S.scr)?'#app .btn.alt':'#none',st:()=>S.hist.length>0||!!S.planDone},
+ {h:'Show week 2',t:'Tap “Start week 2”, answer the 5 follow-up questions, then show week 2',say:'Week 2 is fitted to how week 1 went. Five follow-up questions, about a dog, stairs, weekend wake time, dinner time and what gets in the way, sharpen it.',sel:()=>S.scr==='result'?'#app [data-a=home]':'#none',st:()=>!!S.planDone||(S.week>=2&&S.later&&['home','welcome'].includes(S.scr))},
+ {h:'Finish plan',t:'Press “Finish plan” below to jump to the end of the 13 weeks',say:'Let’s jump ahead to the end of the 13 weeks.',sel:()=>'#none',st:()=>!!S.planDone,btn:'Finish plan'},
+ {h:'Show stats on Home Screen',t:'Tap the Home tab',say:'He sees he’s ready for his testing appointment, and his progress: suggestions done, steps up since he started.',sel:()=>'#app .tabs button:first-child',st:()=>!!S.planDone&&S.scr==='welcome'},
+ {h:'Care team and physician’s report',t:'Press “Show care team view and report”, tap Jason, then “Jump to physician’s report”',say:'The care team sees every patient, sorted by who needs them first, then one patient’s detail, then a monthly report they didn’t have to write.',sel:()=>document.getElementById('teamSec').hidden?'#dTeam':!since('detail')?'.rtab a':'#doc a.rep',ev:()=>since('report')},
+ {h:'Discuss where AI lives',t:'Press “Where AI lives” and walk the list',say:'AI fits the plan to each person, writes each suggestion from a library seeded by 50 diabetes plan experts, sizes next week, and drafts the care team’s summary. Over time, as people retest, it learns which habits lower A1C. Press Next when done.',sel:()=>document.body.classList.contains('ai-on')?'#none':'#dAI'},
+ {h:'Discuss metrics',t:'How we’ll know it works',say:'Success: suggestions completed, target 70% each week. Guardrail: fewer than 20% drop out by week 12. Outcome: A1C change at the 90-day retest. Safety is a rule, not a metric: zero serious low-blood-sugar events. Targets are starting guesses we reset after week 4 of the pilot.',sel:()=>'#none'}];
+function gdone(n){const g=GS[n];if(!g)return false;if(g.ev&&g.ev())return true;return G.lock!==n&&!!(g.st&&g.st())}
+function gmove(n){G.i=Math.max(0,Math.min(GS.length,n));G.t0=G.seq}
+function placeGuide(){const el=document.getElementById('guide'),ph=document.querySelector('.phone');if(!el||!ph)return;const r=ph.getBoundingClientRect(),R=innerWidth-r.right,L=r.left,side=R>=310?'gright':L>=310?'gleft':'gdock';el.classList.remove('gright','gleft','gdock');el.classList.add(side);el.style.width=side==='gdock'||gMin?'':Math.min(340,(side==='gright'?R:L)-44)+'px'}
+addEventListener('resize',placeGuide);
+function guide(){const el=document.getElementById('guide');if(!el)return;setTimeout(placeGuide,0);document.querySelectorAll('.gpulse').forEach(x=>x.classList.remove('gpulse'));
+ let k=0;while(G.i<GS.length&&gdone(G.i)&&k++<20){G.lock=-1;G.i++}
+ const i=G.i,N=GS.length;
+ if(gMin){el.innerHTML=`<button class="gmini" data-g="max">Demo guide · ${i>=N?'done':`step ${i+1} of ${N}`} ▴</button>`;return}
+ const restart='<button class="glink" data-g="restart">↺ Restart walkthrough</button>';
+ if(i>=N){el.innerHTML=`<div class="ghead"><b>Demo guide</b><button class="gx" data-g="min" aria-label="Minimize guide">▾</button></div><div class="gbar"><b style="width:100%"></b></div><p class="gt">That’s the walkthrough.</p><p class="gs">Go to your ask.</p><div class="gnav"><button class="glink" data-g="back">‹ Back</button>${restart}</div>`;return}
+ const g=GS[i],away=i>=1&&i<=2&&!['welcome','hplan','hdet'].includes(S.scr);el.innerHTML=`<div class="ghead"><b>Step ${i+1} of ${N} · ${g.h}</b><button class="gx" data-g="min" aria-label="Minimize guide">▾</button></div><div class="gbar"><b style="width:${i/N*100}%"></b></div><p class="gt">${g.t}</p><p class="gs"><span>Say:</span> “${g.say}”</p>${g.btn&&!away?`<button class="gact" data-g="act">${g.btn} ›</button>`:''}${away?'<p class="gaway">You’re ahead in the app. Finish what you’re doing on the phone; this step picks up on the Home Screen.</p>':''}<div class="gnav">${i>0?'<button class="glink" data-g="back">‹ Back</button>':'<span></span>'}<button class="gnext" data-g="next">${i===N-1?'Done':'Next ›'}</button></div>${i>0?`<div class="gfoot">${restart}</div>`:''}`;
+ const t=away?null:[...document.querySelectorAll(g.sel())].find(x=>x.offsetParent!==null&&!x.disabled);if(t)t.classList.add('gpulse')}
+function gRestart(){S=notStarted();const sec=document.getElementById('teamSec');if(!sec.hidden)document.getElementById('dTeam').click();if(document.body.classList.contains('ai-on'))document.getElementById('dAI').click();G={i:0,t0:0,seq:0,ev:{},lock:-1};render();scrollTo({top:0,behavior:'smooth'})}
+document.addEventListener('click',e=>{const b=e.target.closest('#guide [data-g]');if(!b)return;const a=b.dataset.g;if(a==='min')gMin=true;if(a==='max')gMin=false;if(a==='next'){G.lock=-1;gmove(G.i+1)}if(a==='back'){gmove(G.i-1);G.lock=G.i}if(a==='restart'){gRestart();return}if(a==='act'&&GS[G.i]&&GS[G.i].h==='Finish plan'&&S.started!==false&&!S.planDone){S=endOfPlan(S);render();const bd=app.querySelector('.body');if(bd)bd.scrollTop=0;return}guide()});
+document.addEventListener('click',e=>{if(e.target.closest('#guide'))return;const b=e.target.closest('[data-a]');if(b){const a=b.dataset.a;if(['hplan','hdet','harder','other'].includes(a))gev(a)}if(e.target.closest('#app'))gev('touch');if(e.target.closest('.rtab a'))gev('detail');if(e.target.closest('#doc a.rep'))gev('report');if(e.target.closest('#dReset')){G={i:0,t0:0,seq:0,ev:{},lock:-1}}else{G.seq++;if(G.lock===G.i&&!e.target.closest('#dTeam,#dAI'))G.lock=-1}setTimeout(guide,0)},true);
+function gate(){const ns=S.started===false;const c=document.getElementById('dCheck'),k=document.getElementById('dSkip');if(!c)return;c.disabled=ns||!!S.planDone;k.disabled=ns||!!S.planDone;const t=ns?'Go through Get started first':'';c.title=k.title=t;const h=document.getElementById('dHint');if(h)h.textContent=ns?'Example check-in and Finish plan turn on after you finish Get started and tap Start week 1.':S.planDone?'Plan finished. Press Reset to not started to run it again.':'';
+ const rep=S.planDone||S.hist.length>=4,f=document.getElementById('repFrame'),e=document.getElementById('repEmpty');if(f&&e){const was=f.hidden;f.hidden=!rep;e.hidden=rep;if(was&&rep)setTimeout(fitRep,50)}guide()}
+function endOfPlan(cur){const S=fresh(cur.ans);S.phys=cur.phys;S.dmsg=cur.dmsg.slice();S.dSeen=cur.dSeen;S.notes=cur.notes.slice();S.flags=cur.flags||[];S.tracker=cur.started===false?'Fitbit':(cur.tracker||'');S.wreq=cur.wreq;S.started=true;S.later=true;S.feel=4;const PW=PWK(S);
+ for(let w=1;w<=PW;w++){const t=(w-1)/Math.max(PW-1,1),r=rnd(w*131+17),p={move:.72+.2*t,sleep:.38+.4*t,eat:.6+.27*t};for(const k in p)S.done[k]=Array.from({length:7},()=>r()<p[k]);S.feel=w<4?3:4;apply(S)}
+ S.week=PW;S.day=5;S.planDone=true;S.scr='home';S.phys={...S.phys,w:[S.phys.w[0],{d:'Jan 5',lb:S.phys.w[0].lb-3},{d:'Feb 2',lb:S.phys.w[0].lb-6}]};
+ S.notes.push({t:'Walking after dinner is a habit now. Sleeping better too.',when:`Week ${PW-1}, Saturday`,med:false});
+ S.dmsg.push({when:'Feb 26',t:'Great work finishing the program. Come in fasting for your A1C and insulin test on Mar 1, and we’ll go over the results together.'});return S}
+function sample(){const S=fresh(SAMPLE_ANS);fill(S,7);S.done.sleep=[true,false,true,false,false,true,false];S.feel=4;apply(S);fill(S,2);S.day=3;S.scr='welcome';S.notes.push({t:'Walked the dog 6 nights last week. Knee felt a little sore on Friday.',when:'Week 1, Sunday',med:false,read:false});return S}
+let S;
+const app=document.getElementById('app'),doc=document.getElementById('doc'),rosterEl=document.getElementById('roster');
+function save(){try{localStorage.setItem('habitcoach-v10',JSON.stringify(S))}catch(e){}}
+const sbar='<div class="sb"><span>9:41</span><i aria-hidden="true"></i></div>';
+let lastKey='';
+let prevScr=null;
+function render(){prevScr=S.scr;if(S.started===false&&!S.lvlSet&&S.ans&&(S.ans.active==='3plus'||S.ans.active==='5plus')&&S.scr!=='q'){S.act.move.l=Math.max(S.act.move.l,1);S.lvlSet=1}if(S.scr!=='welcome')S.newBadge=false;if(S.scr==='plan'&&!S.redo&&S.started===false&&!S.notifAsked)S.scr='notif';if(S.scr==='home'&&!S.paused&&!S.redo){if(S.week>=2&&!S.later){S.scr='q';S.qset='later';S.qi=0}}const key=S.scr+'|'+S.qi+'|'+S.week,same=key===lastKey,oldTop=same?(app.querySelector('.body')?.scrollTop||0):0;app.classList.toggle('anim',!same);lastKey=key;let html=screen();if(S.scr==='home')S.laterThanks=false;if(['q','connect','wreq','trother','base','plan','how'].includes(S.scr))html=html.replace('<div class="body">','<div class="body"><button class="link" data-a="welcome" style="align-self:flex-start">‹ Home</button>');app.innerHTML=sbar+(S.banner?`<button class="nbanner" data-a="nb" aria-label="Notification: ${esc(S.banner.title)}. ${esc(S.banner.body)}"><span class="nbic" aria-hidden="true">♥</span><span class="nbt"><b>${esc(S.banner.title)}</b> <span class="nbnow">now</span><br>${esc(S.banner.body)}</span></button>`:'')+html+((['home','note','sent','ci','result','change','preg','chgdone'].includes(S.scr)||(S.scr==='welcome'&&S.started!==false))&&!S.noteNext&&!S.sentNext?tabs():'');if(same&&oldTop){const nb=app.querySelector('.body');if(nb)nb.scrollTop=oldTop}S.flash=null;S.hmsg=null;renderDoc();save();gate()}
+function screen(){
+ const k=S.scr;
+ if(k==='hplan'){const nNew=0;return`<div class="body hpsheet"><div class="hphead"><h2>Your ${PM()}-month program</h2><button class="hpx" data-a="welcome" aria-label="Close">✕</button></div><p class="plantxt">${esc(DOC)} has prescribed True North Health for the next ${PM()} months to lower your risk of type 2 diabetes. Each week you’ll get a few small suggestions for movement, sleep and eating, fitted to your day, and your care team will see how it’s going.</p><div class="dochead"><svg class="docav" viewBox="0 0 64 64" role="img" aria-label="Illustration of ${esc(DOC)}"><circle cx="32" cy="32" r="32" fill="#DDE2F7"/><path d="M8 64c2-13 11-19 24-19s22 6 24 19z" fill="#FFFFFF"/><path d="M26 46l6 9 6-9" fill="#7C86E8"/><path d="M22 47c-1 6 1 10 4 11M42 47c1 6-1 10-4 11" stroke="#17213B" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="38" cy="58" r="2.2" fill="#17213B"/><rect x="28" y="36" width="8" height="10" rx="3" fill="#A86B4C"/><ellipse cx="32" cy="27" rx="11" ry="12.5" fill="#B97A57"/><path d="M20.5 27c-1-11 6-17 12-17 7 0 12.5 5 11.5 16-2-5-6-8-11-9-4 3-8 5-12.5 10z" fill="#2B2230"/><path d="M20.5 26c-2 8-1 15 3 19 0-6-1-12-3-19zM44 26c2 8 1 15-3 19 0-6 1-12 3-19z" fill="#2B2230"/><circle cx="28" cy="28" r="1.3" fill="#17213B"/><circle cx="36" cy="28" r="1.3" fill="#17213B"/><path d="M29 33.5c1.8 1.4 4.2 1.4 6 0" stroke="#17213B" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg><h3>${esc(DOC)}</h3></div><p class="sh" style="margin:4px 0 0">Notes and updates from your doctor</p>${S.dmsg.map((m,i)=>({m,i})).reverse().slice(0,3).map(({m,i})=>`<div class="dmsg"><p class="muted">${esc(m.when)}${i>=S.dSeen?' <span class="nbadge">New</span>':''}</p><p class="dq">“${esc(m.t)}”</p></div>`).join('')}<button class="btn ghost" data-a="note" style="margin-top:4px">Send a note to care team</button></div>`}
+ if(k==='hdet')return`<div class="body hpsheet"><div class="hphead"><h2>Your health details</h2><button class="hpx" data-a="welcome" aria-label="Close">✕</button></div><div class="card labs"><p class="sh" style="margin:0">Your labs and the healthy range</p><p class="muted" style="font-size:14px;margin:2px 0 4px">From ${LAB.date}. The goal by ${LAB.next.replace(/, \d{4}$/,'')}: move these toward the healthy range. Even a small drop counts.</p>${[['A1C','Average blood sugar over 3 months',LAB.a1c+'%','Healthy: below 5.7% · Prediabetes: 5.7–6.4%',1],['Fasting glucose','Blood sugar after not eating overnight',LAB.fpg+' mg/dL','Healthy: below 100 · Prediabetes: 100–125',1],['Fasting insulin','How hard your body works to control blood sugar',LAB.ins+' µIU/mL','Lower is better · Typical lab range about 3–25; labs vary',1],['Triglycerides','Blood fats that rise with insulin resistance',LAB.tg+' mg/dL','Healthy: below 150',1],['HDL cholesterol','“Good” cholesterol',LAB.hdl+' mg/dL','Healthy: 40 or higher',1]].map(([n,d,v,h,hi])=>`<div class="lab"><div class="labtop"><span><b>${n}</b><small>${d}</small></span><span class="labv${hi?' hi':''}">${v}</span></div><p class="labh">${h}</p></div>`).join('')}</div><div class="card"><span class="tag eat">Prediabetes</span><div class="row"><span>Test date</span><span>${LAB.date}</span></div><div class="row"><span>Next test</span><span>${LAB.next} · 90 days</span></div><div class="row"><span>Notifications</span><span>${S.notif?'On':'Off'} · <button class="link" data-a="notiftog" style="min-height:32px">${S.notif?'Turn off':'Turn on'}</button></span></div><div class="row"><span>Program length</span><span>${PM()} months · ${PWK()} weeks</span></div><div class="row"><span>Age</span><span>${S.phys.age}</span></div><div class="row"><span>Weight</span><span>${S.phys.w[S.phys.w.length-1].lb} lb · from ${esc(DOC)}</span></div></div><p class="muted" style="font-size:14px">Entered by your care team. Ask them if anything looks wrong.</p><div class="card hdchg"><p class="sh" style="margin:0">Something changed?</p><p class="muted" style="font-size:14px">A new job, a move, an injury, a new medicine, a pregnancy: tell us and we’ll adjust your plan and let your care team know.</p><button class="btn ghost" data-a="chgo">I have a life change</button></div></div>`;
+ if(k==='welcome'){const nNew=Math.max(S.dmsg.length-S.dSeen,0);return`<div class="body"><div class="whead"><p class="brand">✦ True North Health</p><p class="today">${simDate(S)}</p><p class="muted">${esc(CLINIC)}</p><h2 style="font-size:34px">Hi, ${esc(NAME)}.</h2></div>${S.started===false?ART.hero:''}<button class="hprow" data-a="hplan"><span>${PM()}-month program${S.started===false&&!S.readPlan?' <span class="nbadge rf" aria-label="Read this first">Read first</span>':''}${nNew?` <span class="nbadge" aria-label="${nNew} new note${nNew>1?'s':''}">${nNew} new</span>`:''}</span><span class="hpopen">Open ›</span></button><button class="hprow" data-a="hdet"><span>Your health details</span><span class="hpopen">Open ›</span></button>${todayCard()}${(S.badges||[]).length&&!S.planDone?`<div class="card wbadges"><p class="sh" style="margin:0">Your badges · ${S.badges.length}${S.newBadge?' <span class="nbadge">New</span>':''}</p><div class="medals">${S.badges.slice(-4).reverse().map(medal).join('')}</div></div>`:''}${progMini()}<div style="flex:1"></div>${S.started===false?`${S.readPlan?'<button class="btn alt" data-a="go">Get started here</button>':'<button class="btn alt" data-a="hplan">Read '+PM()+'-month program first</button>'}`:S.planDone?'<button class="btn alt" data-a="seeteam">See care team view and reports</button>':S.paused?`<button class="btn alt" data-a="${S.day>7?'ci':'home'}">Check in</button>`:''}<div class="more small one"><button class="btn ghost" data-a="how">How this works</button></div></div>`;}
+ if(k==='q'){const L=QL(),q=L[S.qi];return`<div class="body"><div class="prog" aria-label="Question ${S.qi+1} of ${L.length}"><b style="width:${(S.qi+1)/L.length*100}%"></b></div>${S.qset==='start'&&S.qi===0&&!S.redo?`<div class="coach" style="margin:0">We’re going to give you lifestyle suggestions geared to lower your blood sugar and insulin resistance. First, ${NSTART} quick questions so they fit your day.</div>`:''}${(S.qset==='later'||S.qset==='weight')&&S.qi===0?`<div class="coach" style="margin:0"><b>You finished week 1.</b> A few quick questions to fine-tune your plan.</div>`:''}${S.redo?`<div class="coach" style="margin:0">Updating your plan${S.redo==='moved'?' after your move':''}. Your answers are filled in: change only what’s different.</div>`:''}${q.area?`<span class="tag ${q.area==="safety"?"eat":q.area}">${q.area==="safety"?"Safety":LEV[q.area]}</span>`:""}<p class="muted">Question ${S.qi+1} of ${QL().length}</p><h2>${typeof q.q==='function'?q.q(S.ans):q.q}</h2>${q.note?`<p class="muted">${q.note}</p>`:''}${q.input==='weight'?`<label for="wIn" class="muted">Weight in pounds</label><input id="wIn" class="zip" inputmode="decimal" maxlength="5" value="" placeholder="e.g. 205">${S.wErr?'<p class="err" role="alert">Enter a weight between 80 and 600 lb, or skip.</p>':''}<button class="btn alt" data-a="wnext">Next</button><button class="link" data-a="wskip">Skip</button>`:q.input?`<label for="zipIn" class="muted">ZIP code</label><input id="zipIn" class="zip" inputmode="numeric" autocomplete="postal-code" maxlength="5" value="${esc(S.ans.zip||'97219')}" placeholder="12345">${S.zipErr?'<p class="err" role="alert">Enter 5 digits, or skip this one.</p>':''}<button class="btn alt" data-a="znext">Next</button><button class="link" data-a="zskip">Skip</button>`:''}<div class="opts">${(q.o||[]).map(([v,t,tip])=>{const on=q.multi?(S.ans[q.id]||[]).includes(v):S.ans[q.id]===v;return`<button class="opt${on?' on':''}" data-a="${q.multi?'mul':'ans'}" data-v="${v}" aria-pressed="${on}"${tip?` title="${tip}"`:''}>${on&&q.multi?'✓ ':''}${t}${tip?`<span class="tip" aria-hidden="true">i</span><span class="tipb">${tip}</span>`:''}</button>`}).join('')}${q.o&&!q.noOther?(()=>{const on=q.multi?(S.ans[q.id]||[]).includes('other'):S.ans[q.id]==='other';return`<button class="opt${on?' on':''}" data-a="${q.multi?'mul':'oth'}" data-v="other" aria-pressed="${on}">${on&&q.multi?'✓ ':''}${q.other||'Other'}</button>${on?`<div class="aiwrap" data-ai="Matches your own words to the plan"><label for="othIn" class="muted">${q.other?'Where do you work?':'Tell us in your own words'}</label><input id="othIn" class="otxt" maxlength="80" autocomplete="off" value="${esc(S.ans[q.id+'_txt']||'')}"></div>${S.othErr?'<p class="err" role="alert">Type a few words, or pick another answer.</p>':''}${q.multi?'':'<button class="btn alt" data-a="onext">Next</button>'}`:''}`})():''}</div>${q.multi?`<button class="btn alt" data-a="mnext" ${(S.ans[q.id]||[]).length?'':'disabled style="opacity:.5"'}>Next</button>`:''}<div style="flex:1"></div>${S.qi?'<button class="link" data-a="back">Back</button>':''}${S.qset==='later'||S.qset==='weight'?'<button class="link" data-a="notnow">Not now</button>':''}</div>`}
+ if(k==='trother')return`<div class="body">${ART.watch}<h2>Which wearable do you have?</h2><p class="muted">Tell us the brand. We’ll let your care team know, and add it to the brands we connect to.</p><label for="trBrand" class="muted">Brand</label><input id="trBrand" class="wrf" placeholder="For example, Samsung Galaxy Watch" value="${esc(S.trBrand||'')}">${S.trErr?'<p class="err" role="alert">Type the brand, or go back and pick another option.</p>':''}<button class="btn alt" data-a="trosend">Continue</button><button class="link" data-a="wrcancel">Back</button></div>`;
+ if(k==='trodone')return`<div class="body">${ART.watch}<h2>Thanks</h2><div class="coach">We don’t connect to ${esc(S.trBrand)} yet. We’ve told your care team you use one.</div><p class="muted">Your plan works without wearable data for now. You’ll check off each suggestion yourself.</p><button class="btn alt" data-a="plan1">Continue setup</button></div>`;
+ if(k==='wreq'){const w=S.wreqD||{};return`<div class="body">${ART.watch}<h2>Request a wearable</h2><p class="muted">Your care team can mail you a Fitbit Inspire 3 through the program. It tracks your steps and sleep, and the battery lasts about 10 days.</p><div class="card"><p style="margin:0 0 6px"><b>Ship to</b></p><label for="wrName" class="muted">Name</label><input id="wrName" class="wrf" autocomplete="name" value="${esc(w.name??NAME)}"><label for="wrSt" class="muted">Street address</label><input id="wrSt" class="wrf" autocomplete="street-address" value="${esc(w.st??'2100 SW Sample St')}"><div class="wrrow"><div><label for="wrCity" class="muted">City</label><input id="wrCity" class="wrf" autocomplete="address-level2" value="${esc(w.city??'Portland, OR')}"></div><div class="wrz"><label for="wrZip" class="muted">ZIP</label><input id="wrZip" class="wrf" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="${esc(w.zip??(S.ans.zip||'97219'))}"></div></div></div>${S.wreqErr?'<p class="err" role="alert">Fill in every line so we can mail it.</p>':''}<button class="btn alt" data-a="wrsend">Send request</button><button class="link" data-a="wrcancel">Back</button></div>`}
+ if(k==='wreqdone')return`<div class="body">${ART.watch}<h2>Request sent</h2><div class="coach"><span class="nbadge">New</span> <b>Reply from your care team:</b> <i>“${esc(S.dmsg[S.dmsg.length-1].t)}”</i></div><p class="muted">Until it arrives, your plan doesn’t use wearable data. You’ll check off each suggestion yourself.</p><button class="btn alt" data-a="plan1">Continue setup</button></div>`;
+ if(k==='connect')return`<div class="body">${ART.watch}<h2>Connect your wearable</h2><p class="muted">Sign in to your account and we read 28 days of steps, heart rate and sleep so your plan starts from your real day, not a guess. Never shared for ads.</p><div class="opts"><button class="opt" data-a="tr" data-v="Apple Watch">Apple Watch</button><button class="opt" data-a="tr" data-v="Fitbit">Fitbit</button><button class="opt" data-a="tr" data-v="Garmin">Garmin</button><button class="opt" data-a="tr" data-v="Oura">Oura</button><button class="opt" data-a="tr" data-v="Whoop">Whoop</button><button class="opt" data-a="nowear">I don’t have one</button><button class="opt" data-a="trother">Other brand</button></div></div>`;
+ if(k==='base')return`<div class="body"><h2>Your starting point</h2><p class="muted">From ${esc(S.tracker)}, average of the last 28 days. We compare you to you, not to anyone else.</p><div class="stats">
+<div class="stat"><span class="k">Steps a day</span><span class="v">4,100</span><span class="n">Weekends 40% lower</span></div>
+<div class="stat"><span class="k">Sleep score</span><span class="v">68 <small>/ 100</small></span><span class="n">As scored by ${esc(S.tracker)}</span></div>
+<div class="stat"><span class="k">HRV</span><span class="v">34 <small>ms</small></span><span class="n">Recovery from stress; we watch your trend</span></div>
+<div class="stat"><span class="k">Resting heart rate</span><span class="v">72 <small>bpm</small></span><span class="n">Tends to drop as fitness improves</span></div>
+<div class="stat"><span class="k">Sleep a night</span><span class="v">6 h 20 <small>min</small></span><span class="n">7+ hours is the goal for adults</span></div>
+<div class="stat"><span class="k">Bedtime varies by</span><span class="v">±70 <small>min</small></span><span class="n">A steady body clock helps blood sugar</span></div>
+</div><div class="spot" data-ai="Finds patterns in 28 days of wearable data"><p class="aifound">✦ Found by AI in your last 28 days</p><p><b>One pattern stands out: the hour after ${esc(S.ans.meal||'dinner')}.</b></p><ul class="spotl"><li>You average <b>380 steps</b> in that hour, and on <b>22 of 28</b> days you sat for most of it.</li><li>${esc((S.ans.meal||'dinner').replace(/^./,c=>c.toUpperCase()))} is your biggest meal, so it’s when your blood sugar rises the most.</li><li>A 10-minute walk right after eating helps your muscles use that sugar, so the rise is smaller.</li></ul><p>Your first movement suggestion starts here: <b>${esc(cur(S,'move').text)}</b>.</p></div><button class="btn alt" data-a="plan1">See my first week</button></div>`;
+ if(k==='how')return`<div class="body"><h2>How this works</h2><ol class="how">
+<li><b>Get started.</b> Answer ${NSTART} quick questions about your day and connect your wearable. We read your last 28 days so your plan fits your real routine.</li>
+<li><b>A few small suggestions each week.</b> One each for movement, sleep and eating, like a 10-minute walk after dinner.</li>
+<li><b>Check off your days.</b> If a suggestion doesn’t fit, tap “Give me something else”.</li>
+<li><b>Weekly check-in, two minutes.</b> Suggestions that went well grow a little. Ones that were hard get smaller or swapped.</li>
+<li><b>${esc(DOC)} sees your progress.</b> Your care team gets it automatically, plus a monthly report. You can send them a note any time.</li>
+<li><b>Retest in 90 days.</b> Your next A1C and fasting insulin test is ${LAB.next}.</li>
+</ol><button class="btn alt" data-a="go">Get started</button></div>`;
+ if(k==='change')return`<div class="body"><h2>What has changed for you?</h2><p class="muted">A new job, an injury, a move, a pregnancy, a new schedule: anything that makes your plan a poor fit. Your care team will see it, and your progress and badges stay.</p><div class="aiwrap" data-ai="Reads what changed; alerts the care team if necessary"><label for="chgTxt" class="muted">In your own words</label><textarea id="chgTxt" style="min-height:120px" maxlength="300" placeholder="For example: I started a night-shift job">${esc(S.chgDraft||'')}</textarea></div>${S.chgErr?'<p class="err" role="alert">Type a few words about what changed.</p>':''}<button class="btn alt" data-a="chgsub">Submit</button><button class="link" data-a="hdet">Nothing changed, go back</button></div>`;
+ if(k==='chgdone')return`<div class="body"><h2>Thanks for telling us</h2><div class="coach">We’ve sent this to ${esc(DOC)}’s team. Your suggestions carry on as they are for now.</div><p class="muted">If this changes your day, you can update your answers so the plan fits again. Your progress and badges stay.</p><button class="btn alt" data-a="chgredo">Update my answers</button><button class="btn ghost" data-a="welcome">Back to home</button></div>`;
+ if(k==='preg')return`<div class="body"><h2>Thank you for telling us</h2><div class="coach">We’ve <b>paused your suggestions</b> and let ${esc(DOC)}’s team know. ${S.paused==='medical'?'A change in your health can change what’s safe for movement and eating':'Pregnancy changes what’s right for blood sugar, movement and eating'}, so your care team will review your plan before anything restarts.</div><p class="muted">You can still send your care team a note any time.</p><button class="btn alt" data-a="home">OK</button></div>`;
+ if(k==='notif')return`<div class="body">${ART.bell}<h2>Turn on reminders</h2><p class="muted">Small habits are easy to forget. We’ll remind you at the moment each one fits your day.</p><div class="card nlist"><div class="nrow"><b>Your suggestions</b><p class="muted">For example, right after breakfast. At most 2 a day.</p></div><div class="nrow"><b>Weekly check-in</b><p class="muted">Sunday evening, 2 minutes.</p></div><div class="nrow"><b>Notes from your care team</b><p class="muted">When ${esc(DOC)}’s team writes to you.</p></div></div><p class="muted" style="font-size:14px">Never between 9 pm and 7 am. Change this any time in Your health details.</p><button class="btn alt" data-a="notifask">Turn on notifications</button><button class="link" data-a="notifno">Not now</button>${S.notifPrompt?`<div class="osdlg" role="dialog" aria-modal="true" aria-labelledby="osdT"><div class="osbox"><p id="osdT"><b>“Health course” Would Like to Send You Notifications</b></p><p>Notifications may include alerts, sounds and icon badges.</p><div class="osbtns"><button data-a="notifdeny">Don’t Allow</button><button data-a="notifallow"><b>Allow</b></button></div></div></div>`:''}</div>`;
+ if(k==='plan'){return`<div class="body plan"><h2>${S.redo?'Your updated plan':'Your first week'}</h2>${cards(false)}<button class="btn alt" data-a="start">${S.redo?'Start my updated plan':'Start week 1'}</button></div>`}
+ if(k==='home'&&S.planDone){const K=Object.keys(LEV),wk=S.hist.map(h=>Math.round(K.reduce((b,x)=>b+h.res[x].n,0)/(7*K.length)*100)),nd=S.dmsg.length>S.dSeen?S.dmsg[S.dmsg.length-1]:null;return`<div class="body"><div class="ah"><div><p class="today">${simDate(S)}</p><p class="muted">Week ${S.week} of ${PWK()} · plan complete</p><h2>You did it</h2></div></div>${ART.summit}${readyCard()}${nd?`<div class="coach"><span class="nbadge">New</span> <b>Note from ${esc(DOC)}:</b> <i>“${esc(nd.t)}”</i> <button class="link" data-a="dseen">Got it</button></div>`:''}<div class="card"><p class="sh" style="margin:0">Week by week · suggestions done</p>${wk.map((p,i)=>`<div class="pgw"><span>Week ${i+1}</span><div class="pgbar" role="img" aria-label="${p}%"><b style="width:${p}%"></b></div><span>${p}%</span></div>`).join('')}</div>${(S.badges||[]).length?`<div class="card"><p class="sh" style="margin:0">Your badges · ${S.badges.length}</p><div class="medals">${S.badges.slice(-4).reverse().map(medal).join('')}</div></div>`:''}<div class="coach">Keep going with the habits that worked. After your test, ${esc(DOC)} will go over the results with you and decide what’s next.</div><button class="btn alt" data-a="seeteam">See care team view and reports</button></div>`}
+ if(k==='home'){const end=S.day>7,nd=S.dmsg.length>S.dSeen?S.dmsg[S.dmsg.length-1]:null;return`<div class="body"><div class="ah"><div><p class="today">${simDate(S)}</p><p class="muted">Week ${S.week}${end?' · done':` · day ${S.day} of 7`}</p><h2>${end?'Time for your check-in':'This week'}</h2>${end?'':'<p class="muted" style="margin-top:4px">Check off each suggestion on the day you do it.</p>'}</div></div>${nd?`<div class="coach"><span class="nbadge">New</span> <b>Note from ${esc(DOC)}:</b> <i>“${esc(nd.t)}”</i> <button class="link" data-a="dseen">Got it</button></div>`:''}${(S.badges||[]).length?`<div class="card"><p class="sh" style="margin:0">Your badges · ${S.badges.length}</p><div class="medals">${S.badges.slice(-4).reverse().map(medal).join('')}</div></div>`:''}${S.last&&S.day<=2&&!S.paused?`<div class="coach"><b>New this week:</b> ${Object.keys(LEV).map(x=>`${LEV[x].toLowerCase()} ${S.last[x].o==='Stays'?'stays the same':S.last[x].o.toLowerCase()}`).join(', ')}.</div>`:''}${S.laterThanks?`<div class="coach"><b>Thanks.</b> Your plan will now fit around your dog and stairs, your weekends, dinner time and what gets in the way.</div>`:''}${S.paused?`<div class="coach"><b>Your suggestions are paused.</b> ${esc(DOC)}’s team is reviewing your plan after your ${S.paused==='medical'?'health news':'pregnancy news'}. They’ll be in touch.</div>`:`${cards(true)}${end?`<div class="coach">You finished week ${S.week}. Two minutes to tell us how it went, and we’ll adjust next week.</div><button class="btn alt" data-a="ci">Start check-in</button>`:''}${end?'':'<button class="btn ghost" data-a="next">Skip to end of week (demo)</button>'+(S.hist.length?'<button class="btn ghost" data-a="skipend">Skip to end of program (demo)</button>':'')}`}</div>`}
+ if(k==='ci')return`<div class="body"><h2>Week ${S.week} check-in</h2><p class="sh" id="feelQ">How do you feel this week?</p><div class="feel" role="group" aria-labelledby="feelQ">${FEEL.map((f,i)=>`<button class="${S.feel===i+1?'on':''}" data-a="feel" data-v="${i+1}" aria-pressed="${S.feel===i+1}"><b>${i+1}</b>${f}</button>`).join('')}</div><p class="muted">How hard was each suggestion? We use this with what you did.</p>${Object.keys(LEV).map(x=>{const c=cur(S,x),n=count(S,x),r=S.rate[x]||defRate(n);return`<div class="card"><span class="tag ${x}">${AICO[x]}${LEV[x]}</span><h3>${esc(c.text)}</h3><p class="muted">Done ${n} of 7 days</p><div class="rate" role="group" aria-label="How hard">${['easy','ok','hard'].map(v=>`<button class="${r===v?'on':''}" data-a="rate" data-k="${x}" data-v="${v}">${v==='ok'?'OK':v[0].toUpperCase()+v.slice(1)}</button>`).join('')}</div>${n<5?`<p class="muted">What got in the way?</p><div class="chips" role="group" aria-label="What got in the way">${RS[x].map(v=>`<button class="${S.why[x]===v?'on':''}" data-a="why" data-k="${x}" data-v="${v}" aria-pressed="${S.why[x]===v}">${REASON[v][0]}</button>`).join('')}</div>`:''}</div>`}).join('')}<label for="ciNote" class="muted">Anything your care team should know? (optional)</label><textarea id="ciNote" style="min-height:90px" placeholder="For example: my knee was sore on Friday">${esc(S.ciNote||'')}</textarea><button class="btn alt" data-a="submit">See next week</button></div>`;
+ if(k==='result'){const h=S.hist[S.hist.length-1];return`<div class="body"><h2>Week ${S.week} plan</h2>${h.feel?`<div class="coach">${h.feel<=2?`<b>Sorry it was a ${FEEL[h.feel-1].toLowerCase()} week.</b> We kept next week light. You can send a note to your care team any time.`:h.feel>=4?`<b>Glad you’re feeling ${FEEL[h.feel-1].toLowerCase()}.</b> Let’s keep it going.`:'<b>Thanks for checking in.</b> Small steps still count.'}</div>`:''}<p class="muted">Based on week ${h.w}. Your coach adjusted each suggestion.</p>${Object.keys(LEV).map(x=>{const r=h.res[x];return`<div class="card" data-ai="Grows or shrinks the habit from your check-in"><span class="tag ${x}">${AICO[x]}${LEV[x]} · ${r.n} of 7</span><span class="out ${r.o}">${r.o==='Waiting'?'Waiting for care team':r.o}</span><h3>${esc(r.after)}</h3><p class="why">${r.why?`<b>${REASON[r.why][0]}:</b> `:''}${r.msg||COACH[r.o]}</p></div>`}).join('')}<button class="btn alt" data-a="home">Start week ${S.week}</button><button class="btn ghost" data-a="skipend">Skip to end of program (demo)</button></div>`}
+ if(k==='note')return`<div class="body"><h2>Send a note to your care team</h2>${S.noteNext?'<div class="coach" style="margin:0">We’ve written this note for you. Change anything you like, then send it.</div>':''}<p class="muted">Your doctor’s team reads these. For an emergency, call 911.</p><label for="noteText" class="muted">Your note</label><textarea id="noteText" placeholder="How you’re feeling, a question, anything you want them to know">${esc(S.noteDraft||'')}</textarea><button class="btn alt" data-a="send">Send to care team</button><button class="link" data-a="${S.noteNext?'notecancel':'home'}">Cancel</button></div>`;
+ if(k==='sent'){const n=S.notes[S.notes.length-1];return`<div class="body"><h2>Sent</h2><div class="card"><p class="muted">You wrote</p><p style="margin:0">${esc(n.t)}</p></div>${n.hypo?`<div class="coach urgent"><b>This could be low blood sugar.</b> If you have a low blood sugar plan from your care team, follow it now. If you feel faint or confused, or it doesn’t get better, call 911. We’ve alerted ${esc(DOC)}’s team and paused harder movement goals.</div>`:n.med?`<div class="coach"><b>This sounds like a medical question.</b> I can’t give medical advice, so I’ve marked it for your care team to answer.</div>`:S.sentNext?'':`<div class="coach">Your care team will see this with your weekly progress.</div>`}${S.sentNext?`<div class="coach"><span class="nbadge">New</span> <b>Reply from your care team:</b> <i>“${esc(S.dmsg[S.dmsg.length-1].t)}”</i></div><p class="muted">Until then, your plan works without a tracker: you’ll check off each suggestion yourself.</p><button class="btn alt" data-a="plan1">See my first week</button>`:'<button class="btn" data-a="home">Back to this week</button>'}</div>`}
+ return'';
+}
+function tabs(){const t=[['welcome','Home'],['note','Send a note to care team']];const on=S.scr==='home'?'welcome':S.scr==='sent'?'note':['change','preg'].includes(S.scr)?'chgo':S.scr;return`<nav class="tabs" aria-label="App">${t.map(([v,l])=>`<button class="${on===v?'on':''}" data-a="${v}" ${on===v?'aria-current="page"':''}>${l}</button>`).join('')}</nav>`}
+function simDate(S){return new Date(2026,11,2+(S.week-1)*7+Math.min(S.day,7)-1).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})}
+function dayDate(d){return new Date(2026,11,2+(S.week-1)*7+d)}function md(d){const t=dayDate(d);return`${t.getMonth()+1}/${t.getDate()}`}
+const ART={
+hero:`<svg class="art hero" viewBox="0 0 320 120" aria-label="A path winding toward a north star" role="img"><defs><linearGradient id="hsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D6DEF8"/><stop offset="1" stop-color="#F4F1FB"/></linearGradient></defs><rect width="320" height="120" rx="18" fill="url(#hsky)"/><circle cx="160.0" cy="20" r="13" fill="#4F5BD5" opacity=".12"/><path d="M160.0 10l2.6 7.4 7.4 2.6-7.4 2.6-2.6 7.4-2.6-7.4-7.4-2.6 7.4-2.6z" fill="#4F5BD5"/><path d="M0 64l40-20 30 14 38-24 44 26 30-12 40 18 40-22 58 22v34H0z" fill="#C9D3F3"/><path d="M0 74c50-14 96-12 140-8s110 0 180-12v66H0z" fill="#A7DCC5"/><path d="M0 92c60-12 120-8 170-2s100 0 150-10v40H0z" fill="#6FC3A4"/><path d="M135.2 120.0 L142.4 117.3 L149.0 115.1 L154.9 113.1 L159.9 111.2 L163.8 109.4 L166.7 107.6 L168.5 105.9 L169.3 104.2 L169.1 102.6 L168.0 100.9 L166.2 99.3 L163.8 97.7 L161.0 96.1 L157.9 94.6 L154.7 93.1 L151.6 91.5 L148.7 90.0 L146.2 88.5 L144.2 87.1 L142.6 85.6 L141.6 84.1 L141.3 82.7 L141.5 81.3 L142.2 79.8 L143.3 78.4 L144.9 77.0 L146.7 75.6 L148.8 74.2 L150.8 72.8 L152.9 71.4 L154.8 70.1 L156.5 68.7 L158.0 67.4 L159.1 66.0 L159.9 64.7 L160.3 63.3 L160.4 62.0 L160.3 60.6 L159.8 59.3 L159.2 58.0 L160.8 58.0 L161.6 59.3 L162.5 60.6 L163.3 62.0 L163.9 63.3 L164.2 64.7 L164.3 66.0 L164.2 67.4 L163.8 68.7 L163.2 70.1 L162.4 71.4 L161.6 72.8 L160.8 74.2 L160.1 75.6 L159.7 77.0 L159.5 78.4 L159.9 79.8 L160.7 81.3 L162.1 82.7 L164.1 84.1 L166.7 85.6 L170.0 87.1 L173.8 88.5 L178.1 90.0 L182.9 91.5 L187.8 93.1 L192.9 94.6 L198.0 96.1 L202.8 97.7 L207.2 99.3 L211.1 100.9 L214.3 102.6 L216.6 104.2 L218.0 105.9 L218.4 107.6 L217.7 109.4 L216.0 111.2 L213.3 113.1 L209.8 115.1 L205.6 117.3 L200.8 120.0Z" fill="#F1E1BF"/><path d="M168.0 120.0 L174.0 117.3 L179.4 115.1 L184.1 113.1 L187.9 111.2 L190.7 109.4 L192.5 107.6 L193.3 105.9 L192.9 104.2 L191.7 102.6 L189.6 100.9 L186.7 99.3 L183.3 97.7 L179.5 96.1 L175.4 94.6 L171.3 93.1 L167.2 91.5 L163.4 90.0 L160.0 88.5 L157.1 87.1 L154.7 85.6 L152.9 84.1 L151.7 82.7 L151.1 81.3 L151.0 79.8 L151.4 78.4 L152.3 77.0 L153.4 75.6 L154.8 74.2 L156.2 72.8" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-dasharray="4 5" opacity=".7"/><g transform="translate(154.7 83.6) scale(0.75)"><circle cx="0" cy="-15" r="4.5" fill="#E8B48A"/><path d="M-4.5-10h9l1.5 11h-12z" fill="#FF6B4A"/><path d="M-3 1l-3 9M3 1l3 9" stroke="#17213B" stroke-width="2.6" stroke-linecap="round"/></g><g fill="#2E8C6A"><path d="M36 96l8-18 8 18z"/><path d="M50 98l5-12 5 12z"/><path d="M262 88l8-18 8 18z"/><path d="M278 91l5-12 5 12z"/><path d="M228 70l4-9 4 9z"/><path d="M98 72l4-9 4 9z"/></g><path d="M44 96v4M270 88v4" stroke="#8A5A3A" stroke-width="2"/></svg>`,
+watch:`<svg class="art spot" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#E9EDFB"/><rect x="44" y="14" width="32" height="26" rx="8" fill="#4F5BD5"/><rect x="44" y="80" width="32" height="26" rx="8" fill="#4F5BD5"/><rect x="34" y="32" width="52" height="56" rx="16" fill="#17213B"/><rect x="40" y="38" width="40" height="44" rx="11" fill="#2B3557"/><path d="M46 66l7 0 4-8 6 14 4-8 7 0" fill="none" stroke="#5FC7B4" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 52c-2-3-7-2-7 2 0 3 7 7 7 7s7-4 7-7c0-4-5-5-7-2z" fill="#FF8A80"/><rect x="86" y="52" width="5" height="12" rx="2" fill="#17213B"/></svg>`,
+bell:`<svg class="art spot" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="56" fill="#FFF3D1"/><path d="M60 26c-14 0-24 11-24 25v14l-7 10h62l-7-10V51c0-14-10-25-24-25z" fill="#FFD76A" stroke="#17213B" stroke-width="3" stroke-linejoin="round"/><circle cx="60" cy="83" r="7" fill="#17213B"/><path d="M25 42c2-7 6-12 11-16M95 42c-2-7-6-12-11-16" fill="none" stroke="#E8B54A" stroke-width="3.5" stroke-linecap="round"/><circle cx="83" cy="32" r="9" fill="#4F5BD5"/><path d="M79 32l3 3 5-6" fill="none" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+summit:`<svg class="art hero" viewBox="0 0 320 130" aria-hidden="true"><rect width="320" height="130" rx="18" fill="#E9EDFB"/><path d="M40 130l80-84 36 38 30-30 94 76z" fill="#4F5BD5"/><path d="M120 46l18 19-9 2-9-6-9 7-8-3z" fill="#FFFFFF"/><path d="M186 54l20 21-8 1-7-5-8 4z" fill="#FFFFFF" opacity=".9"/><path d="M0 130c60-30 120-18 170-22s110 8 150 0v22z" fill="#5FC7B4"/><path d="M120 46V20" stroke="#17213B" stroke-width="2.5" stroke-linecap="round"/><path d="M120 20l22 6-22 7z" fill="#E8735A"/><g opacity=".9"><rect x="70" y="28" width="7" height="4" rx="1" fill="#FFD76A" transform="rotate(-20 73 30)"/><rect x="164" y="18" width="7" height="4" rx="1" fill="#5FC7B4" transform="rotate(25 167 20)"/><rect x="210" y="34" width="7" height="4" rx="1" fill="#E8735A" transform="rotate(-35 213 36)"/><rect x="96" y="12" width="6" height="4" rx="1" fill="#7C86E8" transform="rotate(15 99 14)"/><rect x="246" y="22" width="7" height="4" rx="1" fill="#FFD76A" transform="rotate(40 249 24)"/><circle cx="52" cy="46" r="3" fill="#E8735A"/><circle cx="270" cy="48" r="3" fill="#4F5BD5"/><circle cx="190" cy="10" r="2.5" fill="#E8735A"/></g></svg>`};
+const AICO={move:`<svg class="aico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 15.5c0-1 .8-1.8 1.8-1.8H8l2.6-3.4 3 2 5 1c1.9.4 3.4 1.8 3.4 3.4V17H3z" fill="currentColor"/><rect x="3" y="18" width="19" height="2.6" rx="1.3" fill="currentColor" opacity=".55"/></svg>`,sleep:`<svg class="aico" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 3.2A8.5 8.5 0 1 0 21 16.5a7 7 0 0 1-6.5-13.3z" fill="currentColor"/><path d="M19 4l.7 1.6L21.3 6l-1.6.7L19 8.3l-.7-1.6L16.7 6l1.6-.4z" fill="currentColor" opacity=".6"/></svg>`,eat:`<svg class="aico" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 11.5h19a9.5 8 0 0 1-19 0z" fill="currentColor"/><path d="M12.5 9.5c0-3.3 2.4-5.8 6-6-.1 3.5-2.6 6-6 6z" fill="currentColor" opacity=".6"/></svg>`};
+function fitWhy(id){const a=norm(S.ans||{}),x=Array.isArray(a.access)?a.access:[],m=a.meal||'dinner',eq=x.filter(v=>['treadmill','elliptical','stair climber'].includes(v));
+ const r={walk:[a.active==='little'&&'you don’t get regular exercise yet',(a.active==='3plus'||a.active==='5plus')&&'you already exercise most weeks, so it starts a step up',a.dog==='yes'&&'you have a dog',`${m} is your biggest meal`],
+ strength:[x.includes('weights')||x.includes('bands')?'you have weights or resistance bands':'it needs no equipment'],
+ park:[a.work==='hybrid'?'you go into an office some days':'you work in an office'],standbreak:['you work at a standing desk'],
+ stairs:['you have stairs at home or work'],machine:[x.includes('homeequip')?'you have home fitness equipment':eq[0]&&`you have a ${eq[0]}`],gym:['you have a gym or fitness center'],
+ stand:[a.day==='mix'?'you sit for much of the workday':'you sit most of the workday'],phonewalk:[a.job==='yes'?'it fits into a workday':'it fits around your day'],
+ tv:['it fits into your evening'],errand:['it uses trips you already make'],
+ wake:[a.wake==='2'?'you sleep in 2+ hours on weekends':'you sleep in about an hour on weekends'],light:['it pairs with waking up'],
+ phone:[a.sleepblock==='screens'?'screens keep you up at night':'it fits your bedtime routine'],dim:[a.sleepblock==='mind'?'a busy mind keeps you up':'it fits your bedtime routine'],bedtime:[a.sleephrs==='lt6'&&'you sleep less than 6 hours',(a.sleepfeel==='tired'||a.sleepfeel==='exhausted')&&'you wake up tired most mornings',a.sleepblock==='schedule'&&'your schedule is irregular',!(a.sleephrs==='lt6'||a.sleepfeel==='tired'||a.sleepfeel==='exhausted'||a.sleepblock==='schedule')&&'it fits your bedtime routine'],caf:[a.sleepblock==='caffeine'?'late caffeine gets in the way of sleep':'it fits your afternoon'],
+ soda:[a.drinks==='2'?'you have 2 or more sweet drinks a day':'you have about one sweet drink a day'],
+ protein:['it fits your breakfast'],cook:['you eat out or get takeout more than half the time'],veg:[a.home==='yes'&&'you cook at home most of the time',`${m} is your biggest meal`],late:[m==='dinner'?'dinner is your biggest meal':'it fits your evening'],
+ water:['it fits every meal'],snack:['it fits your afternoon']}[id]||[];const f=r.filter(Boolean);if(!f.length)return'';
+ const t=f.length>1?f.slice(0,-1).join(', ')+', and '+f[f.length-1]:f[0];return`<p class="fitwhy" data-ai="Matches your answers to the plan">Picked for you: ${esc(t)}.</p>`}
+function cards(live){return Object.keys(LEV).map((x,ci)=>{const c=cur(S,x);const dots=live?`<div class="dots" role="group" aria-label="Days done">${[0,1,2,3,4,5,6].map(d=>{const y=S.done[x][d],fut=d>=S.day-1&&!(d===S.day-1);return`<button class="dot${y?' y':''}${d===S.day-1?' now':''}" data-a="tog" data-k="${x}" data-d="${d}" ${d>S.day-1?'disabled':''} aria-label="${dayDate(d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric'})} ${y?'done':'not done'}">${y?'✓':md(d)}</button>`}).join('')}</div>${x==='move'&&S.auto.includes(S.day-2)?`<p class="auto">Yesterday’s walk seen in ${esc(S.tracker)}</p>`:''}${S.day<=7?(S.done[x][S.day-1]?'<p class="tnow done">✓ Done today</p>':`<p class="tnow">Did it today? Tap <b>${md(S.day-1)}</b> to check it off.</p>`):''}`:'';const many=lib(S.ans)[x].length>1;return`<div class="card${S.flash===x?' flash':''}" data-ai="Writes each suggestion to fit your day"><div class="chead"><span class="cnum" aria-label="Suggestion ${ci+1} of 3">${ci+1}</span><span class="tag ${x}">${AICO[x]}${LEV[x]}${c.a.s?' · smaller this week':''}</span><span class="optn">option ${c.a.i+1} of ${lib(S.ans)[x].length}</span></div><h3>${esc(c.text)}</h3>${fitWhy(c.h.id)}<p class="why">${esc(c.h.why)}</p>${dots}<div class="t2acts"><button class="other" data-a="other" data-k="${x}">Give me something else</button><button class="other" data-a="harder" data-k="${x}">I’m motivated</button></div>${S.hmsg&&S.hmsg.k===x?`<p class="hmsg" role="status">${esc(S.hmsg.t)}</p>`:''}</div>`}).join('')}
+const ROSTER=[{n:'Angela Brooks',w:12,st:'ok',adh:81,x:'Retest Jan 4'},{n:'Maria Lopez',w:11,pm:6,st:'ok',adh:78,x:''},{n:'Linda Nguyen',w:9,st:'warn',adh:52,x:'Rough week reported'},{n:'Robert Kim',w:6,st:'risk',adh:31,x:'No check-in for 2 weeks'},{n:'Marcus Hill',w:4,st:'ok',adh:72,x:''},{n:'Susan Ortiz',w:3,st:'pause',adh:64,x:'Knee injury: plan paused'},{n:'Tom Reilly',w:1,st:'new',adh:null,x:'First check-in Friday'}];
+const STL={ok:'On track',warn:'Needs attention',risk:'At risk',pause:'Plan paused',new:'Starting',none:'Not started'},STO=['risk','warn','pause','none','new','ok'],PLANW=13;
+function roster(me){const all=[...ROSTER,me].sort((a,b)=>STO.indexOf(a.st)-STO.indexOf(b.st)||b.w-a.w);const c={};all.forEach(r=>c[r.st]=(c[r.st]||0)+1);
+return`<div class="roster" aria-label="All patients"><div><p class="small">${esc(CLINIC)} · ${esc(DOC)}</p><h3 style="margin:2px 0 0">${all.length} patients on the plan</h3></div><div class="rsum">${STO.filter(k=>c[k]).map(k=>`<span class="st-${k}">${c[k]} ${STL[k].toLowerCase()}</span>`).join('')}</div><table class="rtab"><thead><tr><th>Patient</th><th>Time in program</th><th>Status</th><th>Adherence</th><th>Needs</th></tr></thead><tbody>${all.map(r=>{const pm=r.pm||3,PLANW=Math.round(pm*52/12),wk=Math.min(r.w,PLANW);return`<tr class="${r.me?'me':''}"><td>${r.me?`<a href="#detSec">${esc(r.n)}</a> <span class="small">· details below</span>`:esc(r.n)}</td><td><div class="rweek"><span>${r.w?`Week ${wk} of ${PLANW}`:'Not started'} <span class="small">· ${pm} mo</span></span><div class="rbar" role="img" aria-label="${Math.round(wk/PLANW*100)}% of the ${pm}-month program"><b style="width:${wk/PLANW*100}%"></b></div></div></td><td><span class="rst st-${r.st}"><i aria-hidden="true"></i>${STL[r.st]}</span></td><td>${r.adh===null?'–':r.adh+'%'}<span class="madh small"> adherence</span></td><td class="rx${r.x?'':' none'}">${esc(r.x||'—')}</td></tr>`}).join('')}</tbody></table><p class="small" style="margin:0">Sorted by who needs you first. Status uses the same rules for everyone: on track is 60%+ adherence and checking in.</p></div>`}
+const PM=(x)=>((x||S)&&(x||S).phys&&(x||S).phys.dur)||3,PWK=(x)=>Math.round(PM(x)*52/12);
+function readyCard(){return`<div class="ready" role="status"><span class="rdy" aria-hidden="true">✓</span><div><p class="rt">You’re ready for your testing appointment</p><p>A1C and fasting insulin · ${LAB.next} · ${esc(CLINIC)}</p><p class="small">You finished all ${PWK()} weeks of your plan. Follow your clinic’s instructions for fasting before the test.</p></div></div>`}
+function todayCard(){if(S.started===false||S.planDone||S.paused)return'';if(S.day>7)return`<section class="today2" aria-label="Today"><p class="sh" style="margin:0">Today</p><div class="card"><p style="margin:0">Week ${S.week} is done. Two minutes to tell us how it went.</p><button class="btn alt" data-a="home">Start check-in</button></div></section>`;
+ const d=S.day-1,K=Object.keys(LEV),n=K.filter(x=>S.done[x][d]).length;
+ return`<section class="today2" aria-label="Today"><div class="t2h"><p class="sh" style="margin:0">Today</p><span class="muted">${n} of 3 done</span></div><div class="card t2list">${K.map((x,i)=>{const y=!!S.done[x][d];return`<div class="t2row${y?' y':''}${S.flash===x?' flash':''}"><span class="cnum" aria-hidden="true">${i+1}</span><div class="t2txt"><span class="tag ${x}">${AICO[x]}${LEV[x]}</span> <span class="optn">option ${S.act[x].i+1} of ${lib(S.ans)[x].length}</span><p>${esc(cur(S,x).text)}</p>${fitWhy(cur(S,x).h.id)}<div class="t2acts"><button class="other t2oth" data-a="other" data-k="${x}">Give me something else</button><button class="other t2oth" data-a="harder" data-k="${x}">I’m motivated</button></div>${S.hmsg&&S.hmsg.k===x?`<p class="hmsg" role="status">${esc(S.hmsg.t)}</p>`:''}</div><button class="t2chk${y?' y':''}" data-a="tog" data-k="${x}" data-d="${d}" aria-pressed="${y}" aria-label="${y?'Done today: ':'Mark done today: '}${esc(cur(S,x).text)}">${y?'✓':''}</button></div>`}).join('')}<button class="btn alt t2ci" data-a="home">Check in</button></div></section>`}
+function notify(title,body,go){if(!S.notif)return;S.banner={title,body,go};clearTimeout(window._nbT);window._nbT=setTimeout(()=>{if(S.banner){S.banner=null;render()}},6000)}
+function progMini(){if(S.started===false)return`<section class="pgmini" aria-label="Activity"><p class="sh" style="margin:0">Activity</p><div class="card"><div class="pgtop"><b>Not started</b></div><p class="muted" style="margin:0;font-size:14px">Your progress shows here once you answer the ${NSTART} quick questions and start your first week.</p></div></section>`;const PW=PWK(),wk=Math.min(S.week,PW),K=Object.keys(LEV);
+ const live=!S.planDone&&S.day<=7,hd=S.hist.reduce((a,h)=>a+K.reduce((b,x)=>b+h.res[x].n,0),0),cw=!live?0:K.reduce((b,x)=>b+count(S,x),0),done=hd+cw,poss=S.hist.length*7*K.length+(!live?0:Math.min(S.day,7)*K.length),pc=poss?Math.round(done/poss*100):0;
+ const lvl=S.hist.reduce((t,h)=>t+Object.values(h.res).filter(r=>r.o==='Grows'||r.o==='New').length,0),steps=Math.round((4100*(1+Math.min(.07*lvl+.04*S.hist.length,.55)))/10)*10,sp=Math.round((steps/4100-1)*100);
+ return`<section class="pgmini" aria-label="Activity"><p class="sh" style="margin:0">Activity</p>${S.planDone?readyCard():''}<div class="card"><div class="pgtop"><b>${S.planDone?'Plan complete':`Week ${wk} of ${PW}`}</b><span class="muted">${PM()}-month program · next labs ${LAB.next.replace(', 2027','')}</span></div><div class="pgbar" role="img" aria-label="${Math.round(wk/PW*100)}% of the ${PM()}-month program"><b style="width:${wk/PW*100}%"></b></div></div><div class="pgk"><div class="card"><p class="muted">Suggestions done</p><p class="pgv">${poss?pc+'%':'–'}</p><p class="muted">${done} of ${poss} check-offs</p></div><div class="card"><p class="muted">Steps a day</p><p class="pgv">${S.tracker?steps.toLocaleString():'–'}</p><p class="muted">${S.tracker?(sp>0?`+${sp}% since you started`:'Your starting point'):(S.wreq?'Wearable on its way':'Connect a tracker')}</p></div></div>${live?`<div class="card pgwk"><span class="muted">This week</span>${K.map(x=>`<span>${LEV[x]} <b>${count(S,x)}/7</b></span>`).join('')}</div>`:''}</section>`}
+function renderDoc(){
+ const kept=S.hist.reduce((t,h)=>t+Object.values(h.res).filter(r=>r.n>=5).length,0),tot=S.hist.length*3;
+ const lvl=S.hist.reduce((t,h)=>t+Object.values(h.res).filter(r=>r.o==='Grows'||r.o==='New').length,0);
+ const steps=Math.round((4100*(1+Math.min(.07*lvl+.04*S.hist.length,.55)))/10)*10,pct=Math.round((steps/4100-1)*100);
+ const open=S.alerts.filter(a=>!a.ok);
+ const lines=S.hist.slice().reverse().map(h=>`<div class="row"><span>Week ${h.w}${h.feel?` · feels ${FEEL[h.feel-1].toLowerCase()}${h.feel<=2?'<span class="flag">Rough week</span>':''}`:''}</span><span>${Object.keys(LEV).map(x=>`${LEV[x][0]} ${h.res[x].n}/7`).join(' · ')}</span></div>`).join('');
+ const lastH=S.hist[S.hist.length-1];
+ const WL=S.phys.w,wt={now:WL[WL.length-1].lb,last:WL[WL.length-1].d,first:WL[0].d,ch:WL.length>1?WL[WL.length-1].lb-WL[0].lb:null};
+ const nDone=S.hist.reduce((a,h)=>a+Object.keys(LEV).reduce((b,x)=>b+h.res[x].n,0),0),nAll=S.hist.length*7*Object.keys(LEV).length,adh=nAll?Math.round(nDone/nAll*100):null;
+ const lastAdh=lastH?Math.round(Object.keys(LEV).reduce((b,x)=>b+lastH.res[x].n,0)/(7*Object.keys(LEV).length)*100):null;
+ const st=S.started===false?['none','Not started','Hasn’t answered the starting questions yet']:S.paused?['pause','Plan paused',S.paused==='medical'?'Health event reported: review the plan before it restarts':'Pregnancy reported: review the plan before it restarts']:adh===null?['new','Starting','First check-in at the end of week 1']:adh>=60&&lastAdh>=40?['ok','On track','Adherence 60%+ and checking in']:adh<40||lastAdh<40?['risk','At risk','Adherence under 40%: consider a call']:['warn','Needs attention','Adherence 40–59%: watch next week'];
+ const sum=S.hist.length?`${NAME} completed ${S.hist.length} weekly check-in${S.hist.length>1?'s':''} with ${adh}% adherence to suggestions (${st[1].toLowerCase()}). ${S.tracker?`Estimated steps are ${steps.toLocaleString()} a day, ${pct}% above their 28-day baseline.`:`No wearable data${S.wreq?' yet: a Fitbit was requested':''}; adherence is self-reported.`}${wt.now?` Weight ${wt.now} lb (entered ${wt.last}).`:''} ${lastH?`Last week: movement ${lastH.res.move.n}/7, sleep ${lastH.res.sleep.n}/7, eating ${lastH.res.eat.n}/7. Sleep is the hardest area so far.${lastH.feel?` Says they felt ${FEEL[lastH.feel-1].toLowerCase()} last week.`:''}`:''} ${S.notes.length?`${S.notes.length} patient note${S.notes.length>1?'s':''} this month${S.notes.some(n=>n.med)?', including a medical question':''}.`:''}`:'No check-ins yet. A summary is drafted after the first week.';
+ rosterEl.innerHTML=roster({n:NAME,w:S.started===false?0:S.week,pm:PM(),st:st[0],adh,me:1,x:S.started===false?'Hasn’t answered the starting questions':S.planDone?`Plan complete · labs ${LAB.next.replace(', 2027','')}`:[...(S.flags||[]).filter(f=>!f.ok).map(f=>f.k==='preg'?'Pregnancy reported':f.k==='medical'?'Health event reported':f.k==='meds'?'New medication':'Life change reported'),...(open.length?['Safety alert']:[]),...(S.notes.some(n=>n.med)?['Medical question']:[])].join(' · ')});doc.innerHTML=`<div class="dh" id="jdetail"><div><p class="small">${esc(CLINIC)} · ${esc(DOC)}</p><h2>${esc(NAME)}</h2><a class="rep" href="#repSec" style="display:inline-flex;align-items:center;min-height:44px;margin-top:10px;padding:0 16px;border-radius:22px;background:#4F5BD5;color:#FFFFFF;font-weight:700;text-decoration:none">Jump to physician’s report ↓</a></div><p class="small">Prediabetes · A1C ${LAB.a1c}% · fasting insulin ${LAB.ins} µIU/mL, elevated · labs ${LAB.date} · ${S.started===false?'not started':`week ${Math.min(S.week,PWK())} of ${PWK()}`} (${PM()}-month program)</p></div>
+<div class="pdata">${S.pedit?`<label>Program length <select id="dPm">${[3,6,12].map(m=>`<option value="${m}"${m===PM()?' selected':''}>${m} months</option>`).join('')}</select></label><label>Age <input id="dAge" inputmode="numeric" maxlength="3" value="${S.phys.age}"></label><label>Weight (lb) <input id="dWt" inputmode="decimal" maxlength="5" value="${wt.now}"></label><button class="btn" data-d="psave">Save</button><button class="link" data-d="pcancel">Cancel</button>${S.pErr?'<span class="err" role="alert">Age 18–110, weight 80–600 lb.</span>':''}`:`<span><b>Notifications:</b> ${S.notifAsked?(S.notif?'on':'off'):'not set yet'} · <b>Entered by care team:</b> program ${PM()} months · age ${S.phys.age} · weight ${wt.now} lb (${esc(wt.last)})</span><button class="btn" data-d="pedit">Update program, age or weight</button>`}</div>
+<div class="stbar st-${st[0]}" role="status"><div><p class="small">Status</p><p class="stb"><span class="sdot" aria-hidden="true"></span>${st[1]}</p><p class="small">${st[2]}</p></div><div class="sadh"><p class="small">Adherence to suggestions, all weeks</p><p class="stv">${adh===null?'–':adh+'%'}</p><div class="smeter" role="img" aria-label="${adh===null?'No data yet':adh+'% adherence, target 70%'}"><b style="width:${adh||0}%"></b><i style="left:70%"></i></div><p class="small">Target 70%${S.hist.length?` · ${nDone} of ${nAll} suggested days done`:''}</p></div></div>
+${S.started===false?`<p class="empty">No data yet. ${esc(NAME)} hasn’t started the program.</p>`:`<div class="kpis"><div class="kpi"><p>Steps a day</p><p class="v">${S.tracker?steps.toLocaleString():'–'}</p><p class="d">${S.tracker?`+${pct}% vs. baseline 4,100`:(S.wreq?'Wearable requested':'No wearable')}</p></div><div class="kpi"><p>Adherence last week</p><p class="v">${lastAdh===null?'–':lastAdh+'%'}</p><p class="d">${kept} of ${tot||0} kept 5+ days</p></div><div class="kpi"><p>Check-ins done</p><p class="v">${S.hist.length} of ${Math.max(S.week-(S.planDone?0:1),0)}</p><p class="d">weekly</p></div><div class="kpi"><p>Weight</p><p class="v">${wt.now?wt.now+' lb':'–'}</p><p class="d">${(wt.ch!==null?`${wt.ch>0?'+':'−'}${Math.abs(wt.ch)} lb since ${wt.first} · `:'')+`entered ${wt.last} · update monthly`}</p></div><div class="kpi"><p>Next labs</p><p class="v">${LAB.next.replace(', 2027','')}</p><p class="d">A1C and insulin, 90 days</p></div></div>`}
+${(S.flags||[]).filter(f=>!f.ok).map(f=>`<div class="alert${f.info?' info':''}" role="status"><b>${f.k==='preg'?'Pregnancy reported':f.k==='medical'?'Health event reported':f.k==='meds'?'New medication reported':f.k==='other'?'Life change reported':'Plan updated'}, week ${f.w}</b><span>${esc(f.t)}</span><button class="btn" data-d="flag" data-i="${S.flags.indexOf(f)}">${['preg','medical'].includes(f.k)?'Reviewed: resume plan':'Got it'}</button></div>`).join('')}${open.map((a,i)=>`<div class="alert" role="status"><b>${a.k==='hypo'?'Possible low blood sugar':'Safety alert'}, week ${a.w}</b><span>${esc(a.t)}${a.k==='hypo'?'':' The app is holding the movement goal at its current level.'}</span><button class="btn" data-d="ok" data-i="${S.alerts.indexOf(a)}">${a.k==='hypo'?'Reviewed with patient':'Approve next movement step'}</button></div>`).join('')}
+<div class="cols"><div class="sec"><h3>This week’s suggestions</h3>${S.swaps?`<p class="small">Patient asked for something else ${S.swaps} time${S.swaps>1?'s':''} this week</p>`:''}${S.harder?`<p class="small">Patient tapped “I’m motivated” ${S.harder} time${S.harder>1?'s':''} this week</p>`:''}${S.started===false?'<p class="empty">No suggestions yet.</p>':Object.keys(LEV).map(x=>`<div class="row"><span>${esc(cur(S,x).text)}</span><span>${count(S,x)}/7</span></div>`).join('')}<h3 style="margin-top:18px">Weekly history</h3>${lines||'<p class="empty">No check-ins yet.</p>'}
+<p class="small" style="margin-top:6px">M movement · S sleep · E eating</p></div>
+<div class="sec"><h3>Patient notes</h3>${S.notes.length?S.notes.slice().reverse().map(n=>`<div class="note"><div class="meta">${esc(n.when)}${n.hypo?'<span class="flag">Possible low blood sugar</span>':n.med?'<span class="flag">Medical question</span>':''}</div>${esc(n.t)}</div>`).join(''):'<p class="empty">No notes yet.</p>'}
+<h3 style="margin-top:18px">Note to patient</h3><label class="small" for="dMsg">Shows on ${esc(NAME)}’s home screen and under “Your doctor”.</label><textarea id="dMsg" style="min-height:80px" placeholder="For example: Great work on the walks. Let’s keep the knee in mind and stick with flat routes.">${esc(S.dDraft||'')}</textarea>${S.dSent?'<p class="small" role="status">Sent to patient.</p>':''}<button class="btn" data-d="dmsg">Send to patient</button>${S.dmsg.length?`<div class="small" style="margin-top:8px">Last sent ${esc(S.dmsg[S.dmsg.length-1].when)}: ${esc(S.dmsg[S.dmsg.length-1].t)}</div>`:''}
+<h3 style="margin-top:18px">Monthly summary</h3><div class="sum" data-ai="Drafts the monthly summary"><p class="small">Drafted by AI · ${S.reviewed?'reviewed by the doctor':'waiting for review'}</p><p>${esc(sum)}</p>${S.hist.length&&!S.reviewed?'<button class="btn" data-d="rev">Mark reviewed</button>':''}</div></div></div>`;
+}
+const HYPO=/\b(shak(y|ing|es)|trembl\w*|sweat(y|ing)|racing|pounding|heart (was |is )?(racing|pounding)|black(ed)? ?out|pass(ed)? out|faint\w*|light-?headed|dizz\w*|confus\w*|blurr\w*|low blood sugar|hypo)\b/i;
+const MED=/\b(dose|dosage|medic\w*|meds?|pills?|insulin|metformin|jardiance|ozempic|wegovy|mounjaro|glipizide|glyburide|glimepiride|diagnos\w*|a1c|symptoms?|chest (pain|pressure|tight\w*)|tight chest|short(ness)? of breath|out of breath|pain|painful|hurts?|sore|swell\w*|numb\w*|blood sugar|glucose|stop (taking )?my)\b/i;
+function medClass(t){return HYPO.test(t)?'hypo':MED.test(t)?'med':''}
+function hypoAlert(t){if(!S.alerts.some(a=>!a.ok&&a.k==='hypo'))S.alerts.push({w:S.week,k:'hypo',t:`Possible low blood sugar symptoms in a patient note: “${t}”. Movement goals are held until the care team reviews.`})}
+function lifeClass(t){const x=t.toLowerCase();
+ const other=/\b(my|our)\s+(wife|husband|partner|girlfriend|boyfriend|daughter|son|sister|brother|friend|mom|mother|niece|cousin|coworker|colleague)\b[^.!?]*\b(pregnan\w*|expecting|having a baby|miscarr\w*)/.test(x);
+ if(!other&&/\b(pregnan\w*|expecting|having a baby|miscarr\w*|gave birth|ivf)\b/.test(x))return'preg';
+ if(/\b(heart attack|stroke|surgery|operation|dialysis|kidney|cancer|chemo\w*|hospital\w*|emergency room|er visit|broke|broken|fractur\w*|injur\w*|torn|sprain\w*|fell|fall)\b/.test(x))return'medical';
+ if(/\b(insulin|glipizide|glyburide|glimepiride|sulfonylurea|ozempic|wegovy|mounjaro|jardiance|metformin)\b|\b(put|started) me on\b|\bnew (medication|medicine|pill)\b/.test(x))return'meds';
+ return other?'family':'other'}
+app.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='dseen'){S.dSeen=S.dmsg.length;render();return}if(a==='hdet'){S.scr='hdet';render();app.querySelector('.hpx')?.focus({preventScroll:true});return}if(a==='hplan'){S.readPlan=true;S.scr='hplan';render();S.dSeen=S.dmsg.length;save();app.querySelector('.hpx')?.focus({preventScroll:true});return}
+ if(a==='go'){if(!S.readPlan&&S.started===false)return;if(S.hist.length||S.started===false){S=fresh({});S.ans={};S.started=false}S.qset='start';S.scr='q';S.qi=0}
+ else if(a==='ans'){S.othErr=false;S.ans[QL()[S.qi].id]=b.dataset.v;nextQ()}
+ else if(a==='oth'){S.othErr=false;S.ans[QL()[S.qi].id]='other'}
+ else if(a==='onext'){const id=QL()[S.qi].id,v=(document.getElementById('othIn').value||'').trim();if(v){S.ans[id+'_txt']=v;S.othErr=false;nextQ()}else S.othErr=true}
+ else if(a==='chgo'){S.scr='change';S.chgOther=false;S.chgErr=false;S.chgDraft=''}
+ else if(a==='how'){S.scr='how'}
+ else if(a==='chg'){const v=b.dataset.v;if(v==='preg'){S.paused=true;S.flags=S.flags||[];S.flags.push({w:S.week,k:'preg',t:'Patient reported a pregnancy. Suggestions are paused until the care team reviews the plan.'});S.scr='preg'}else if(v==='other'){S.chgOther=true;S.chgErr=false}else{S.redo=v;S.qset='start';S.scr='q';S.qi=0}}
+ else if(a==='chgsub'){const t=(document.getElementById('chgTxt').value||'').trim();if(!t){S.chgErr=true}else{const lc=lifeClass(t);S.flags=S.flags||[];S.chgDraft='';S.chgErr=false;if(lc==='preg'||lc==='medical'){S.paused=lc==='preg'&&!/miscarr/i.test(t)?'preg':'medical';S.flags.push({w:S.week,k:lc==='preg'?'preg':'medical',t:lc==='preg'?`Patient reported a pregnancy-related change: “${t}”. Suggestions are paused until the care team reviews the plan.`:`Patient reported a health event: “${t}”. Suggestions are paused until the care team reviews the plan.`});S.scr='preg'}else if(lc==='meds'){S.ans.meds='yes';S.approved=false;S.flags.push({w:S.week,k:'meds',t:`Patient reported a new medication: “${t}”. Marked as taking glucose-lowering medication; harder movement goals now need care team approval.`});S.scr='chgdone'}else{S.flags.push({w:S.week,k:'other',info:true,t:lc==='family'?`Patient shared family news (not about the patient): “${t}”`:`Patient reported a life change: “${t}”`});S.scr='chgdone'}}}
+ else if(a==='chgredo'){S.redo='other';S.qset='start';S.scr='q';S.qi=0}
+ else if(a==='back'){S.qi--}
+ else if(a==='mul'){const id=QL()[S.qi].id,v=b.dataset.v;let l=Array.isArray(S.ans[id])?S.ans[id]:[];if(v==='none')l=l.includes('none')?[]:['none'];else{l=l.filter(x=>x!=='none');l=l.includes(v)?l.filter(x=>x!==v):[...l,v]}S.ans[id]=l}
+ else if(a==='znext'){const v=document.getElementById('zipIn').value.trim();if(/^\d{5}$/.test(v)){S.ans.zip=v;S.zipErr=false;nextQ()}else S.zipErr=true}
+ else if(a==='zskip'){S.ans.zip='';S.zipErr=false;nextQ()}
+ else if(a==='mnext'){const id=QL()[S.qi].id,o=document.getElementById('othIn');if(o){const v=o.value.trim();if(!v){S.othErr=true;render();return}S.ans[id+'_txt']=v}S.othErr=false;nextQ()}
+ else if(a==='wnext'){const v=parseFloat(document.getElementById('wIn').value);if(v>=80&&v<=600){S.wErr=false;S.weights=S.weights||[];S.weights.push({w:S.week,lb:Math.round(v)});nextQ()}else S.wErr=true}
+ else if(a==='wskip'){S.wErr=false;S.weights=S.weights||[];S.weights.push({w:S.week,lb:null});nextQ()}
+ else if(a==='notnow'){if(S.qset==='weight'){S.weights=S.weights||[];S.weights.push({w:S.week,lb:null})}else S.later=true;S.qset='start';S.scr='home'}
+ else if(a==='trother'){S.trErr=false;S.scr='trother'}
+ else if(a==='trosend'){const v=(document.getElementById('trBrand').value||'').trim();S.trBrand=v;if(!v){S.trErr=true}else{S.trErr=false;S.tracker='';S.notes.push({t:'Uses a '+v+' wearable, which we don’t connect to yet.',when:'Dec 2',med:false,hypo:false});S.scr='trodone'}}
+ else if(a==='nowear'){S.wreqErr=false;S.scr='wreq'}
+ else if(a==='wrcancel'){S.wreqErr=false;S.scr='connect'}
+ else if(a==='wrsend'){const g=id=>(document.getElementById(id).value||'').trim(),w={name:g('wrName'),st:g('wrSt'),city:g('wrCity'),zip:g('wrZip')};S.wreqD=w;if(!w.name||!w.st||!w.city||!/^\d{5}$/.test(w.zip)){S.wreqErr=true}else{S.wreqErr=false;S.tracker='';S.wreq=true;S.notes.push({t:'Requested a wearable (Fitbit Inspire 3), to be mailed to '+w.st+', '+w.city+' '+w.zip+'.',when:'Dec 2',med:false,hypo:false});notify('Note from your care team','We’ll mail you a Fitbit Inspire 3 this week.','hplan');S.dmsg.push({when:'Dec 2',t:'We’ll mail you a Fitbit Inspire 3 this week. When it arrives, connect it in this app and your plan will start using your real numbers.'});S.scr='wreqdone'}}
+ else if(a==='tr'){S.tracker=b.dataset.v;S.scr=S.tracker?'base':'plan'}
+ else if(a==='plan1'){S.sentNext=null;S.scr='plan'}
+ else if(a==='start'){if(S.started===false)setTimeout(()=>{notify('Reminder',cur(S,'move').text+'. Tap to check it off.','welcome');render()},1500);S.started=true;if(S.redo){S.flags=S.flags||[];S.flags.push({w:S.week,k:'redo',t:`Patient updated their plan after ${S.redo==='moved'?'a move':'a life change'}. New suggestions start this week.`,info:true});S.act={move:{i:0,l:0,s:false},sleep:{i:0,l:0,s:false},eat:{i:0,l:0,s:false}};S.done={move:[],sleep:[],eat:[]};S.last=null;S.redo=null}S.scr='welcome';S.day=1}
+ else if(a==='tog'){const k=b.dataset.k,d=+b.dataset.d;S.done[k][d]=!S.done[k][d]}
+ else if(a==='notifask'){S.notifPrompt=true}
+ else if(a==='notifallow'||a==='notifdeny'||a==='notifno'){S.notif=a==='notifallow';S.notifAsked=true;S.notifPrompt=false;S.scr='plan'}
+ else if(a==='notiftog'){S.notif=!S.notif}
+ else if(a==='nb'){const go=S.banner&&S.banner.go;S.banner=null;if(go==='hplan'){S.scr='hplan';S.dSeen=S.dmsg.length}else if(go)S.scr=go}
+ else if(a==='seeteam'){const sec=document.getElementById('teamSec');if(sec.hidden)document.getElementById('dTeam').click();setTimeout(()=>document.getElementById('dashSec').scrollIntoView({behavior:'smooth',block:'start'}),60)}
+ else if(a==='skipend'){if(S.started!==false&&!S.planDone){S=endOfPlan(S);S.scr='home'}}
+ else if(a==='next'){fill(S,7);S.day=8;notify('Weekly check-in','Week '+S.week+' is done. Two minutes to tell us how it went.','ci')}
+ else if(a==='ci'){S.scr='ci'}
+ else if(a==='rate'){S.rate[b.dataset.k]=b.dataset.v;S.ciNote=(document.getElementById('ciNote')||{}).value||''}
+ else if(a==='feel'){S.feel=+b.dataset.v;S.ciNote=(document.getElementById('ciNote')||{}).value||''}
+ else if(a==='why'){const k=b.dataset.k;S.why[k]=S.why[k]===b.dataset.v?null:b.dataset.v;S.ciNote=(document.getElementById('ciNote')||{}).value||''}
+ else if(a==='submit'){const cn=(document.getElementById('ciNote')||{}).value?.trim();if(cn)S.notes.push({t:cn,when:`Week ${S.week} check-in`,med:MED.test(cn)});S.ciNote='';for(const x in LEV)if(!S.rate[x])S.rate[x]=defRate(count(S,x));apply(S);S.scr='result'}
+ else if(a==='home'){S.scr='home'}
+ else if(a==='welcome'){S.scr='welcome'}
+ else if(a==='other'){const k=b.dataset.k,L=lib(S.ans)[k],x=S.act[k];x.i=(x.i+1)%L.length;x.l=0;x.s=false;S.done[k]=[];if(k==='move')S.auto=[];S.flash=k;S.swaps=(S.swaps||0)+1}
+ else if(a==='harder'){const k=b.dataset.k,x=S.act[k],c=cur(S,k);if(x.s){x.s=false;S.flash=k;S.hmsg={k,t:'Done. Back to the full version.'}}else if(x.l<c.h.lv.length-1){if(k==='move'&&((S.ans.meds&&S.ans.meds!=='no'&&!S.approved)||S.alerts.some(z=>!z.ok&&z.k==='hypo'))){const hy=S.alerts.some(z=>!z.ok&&z.k==='hypo');if(hy){S.hmsg={k,t:'Thanks! Your care team is looking at the note you sent about how you felt. Harder movement goals wait until they’ve checked in.'}}else{if(!S.alerts.some(z=>!z.ok))S.alerts.push({w:S.week,t:'Patient tapped “I’m motivated” to make the movement goal harder. Patient takes glucose-lowering medication.'});S.hmsg={k,t:'Great! Because you take medicine that lowers blood sugar, your care team will OK a harder movement goal first. We’ve let them know.'}}}else{x.l++;S.flash=k;S.harder=(S.harder||0)+1;S.badges=(S.badges||[]).concat([{k:'up',t:`${LEV[k]} stepped up to level ${x.l+1}`,s:'↑'+(x.l+1)}]);S.newBadge=true;S.hmsg={k,t:'Done. This one is a step harder now, and you earned a badge.'}}}else S.hmsg={k,t:'This is already the hardest version. Tap “Give me something else” for a new challenge.'}}
+ else if(a==='note'){S.scr='note'}
+ else if(a==='send'){const t=document.getElementById('noteText').value.trim();if(!t){document.getElementById('noteText').focus();return}S.notes.push({t,when:`Week ${S.week}, day ${Math.min(S.day,7)}`,med:!!medClass(t),hypo:medClass(t)==='hypo'});if(medClass(t)==='hypo')hypoAlert(t);S.noteDraft='';if(S.noteNext){S.tracker='';S.sentNext=S.noteNext;S.noteNext=null;notify('Note from your care team','We’ll mail you a Fitbit Inspire 3 this week.','hplan');S.dmsg.push({when:'Dec 2',t:'We’ll mail you a Fitbit Inspire 3 this week. It tracks your steps and sleep, and the battery lasts about 10 days. When it arrives, connect it to this app and your plan will start using your real numbers.'})}else S.sentNext=null;S.scr='sent'}
+ else if(a==='notecancel'){S.noteDraft='';S.noteNext=null;S.scr='connect'}
+ render();const ct=document.getElementById('chgTxt');if(ct&&(a==='chgo'||a==='chgsub')){ct.focus();return}const oi=document.getElementById('othIn');if(oi&&(a==='oth'||(a==='mul'&&b.dataset.v==='other')||a==='onext'||a==='mnext')){oi.focus();return}const f=app.querySelector('.osbtns button:last-child')||app.querySelector('.body button, .body textarea');if(!['tog','rate','mul','why','other','feel'].includes(a)&&f)f.focus({preventScroll:true});
+});
+app.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('dnote')&&d.dataset.k){S[d.dataset.k]=d.open;if(d.dataset.k==='docOpen'&&d.open)S.dSeen=S.dmsg.length;save()}},true);
+app.addEventListener('input',e=>{if(e.target.id==='chgTxt'){S.chgDraft=e.target.value;if(S.chgErr){S.chgErr=false;app.querySelector('.err')?.remove()}}if(e.target.id==='othIn'){const q=QL()[S.qi];if(q)S.ans[q.id+'_txt']=e.target.value}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&['hplan','hdet'].includes(S.scr)){const from=S.scr;S.scr='welcome';render();app.querySelector(`.hprow[data-a=${from}]`)?.focus({preventScroll:true})}});
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='othIn'){e.preventDefault();const n=app.querySelector('[data-a=onext],[data-a=mnext]');if(n)n.click();return}if(e.key==='Enter'&&e.target.id==='zipIn'){e.preventDefault();app.querySelector('[data-a=znext]').click()}});
+doc.addEventListener('input',e=>{if(e.target.id==='dMsg'){S.dDraft=e.target.value}});
+doc.addEventListener('click',e=>{const b=e.target.closest('[data-d]');if(!b)return;
+ if(b.dataset.d==='ok'&&S.alerts[+b.dataset.i].k==='hypo'){S.alerts[+b.dataset.i].ok=true}else if(b.dataset.d==='ok'){S.alerts[+b.dataset.i].ok=true;S.approved=true;const a=S.act.move,c=cur(S,'move');if(a.l<c.h.lv.length-1&&!a.s)a.l++}
+ if(b.dataset.d==='rev')S.reviewed=true;
+ S.dSent=false;if(b.dataset.d==='dmsg'){const t=(document.getElementById('dMsg').value||'').trim();if(t){S.dmsg.push({when:'Week '+S.week,t});notify('Note from '+DOC,t,'hplan');S.dDraft='';S.dSent=true}}
+ if(b.dataset.d==='pedit'){S.pedit=true;S.pErr=false}
+ if(b.dataset.d==='pcancel'){S.pedit=false;S.pErr=false}
+ if(b.dataset.d==='psave'){const ag=parseInt(document.getElementById('dAge').value),lb=Math.round(parseFloat(document.getElementById('dWt').value));if(ag>=18&&ag<=110&&lb>=80&&lb<=600){S.phys.age=ag;S.phys.dur=+document.getElementById('dPm').value||3;const L=S.phys.w;if(lb!==L[L.length-1].lb)L.push({d:'week '+S.week,lb});S.pedit=false;S.pErr=false}else S.pErr=true}
+ if(b.dataset.d==='flag'){const f=S.flags[+b.dataset.i];f.ok=true;if(['preg','medical'].includes(f.k))S.paused=false}
+ render()});
+function fitRep(){const f=document.getElementById('repFrame');try{const d=f.contentDocument;if(d&&d.documentElement)f.style.height=(d.documentElement.scrollHeight+4)+'px'}catch(e){}}
+document.getElementById('repFrame').addEventListener('load',()=>{fitRep();setTimeout(fitRep,400)});addEventListener('resize',()=>setTimeout(fitRep,100));
+document.getElementById('dAI').onclick=e=>{const on=!document.body.classList.contains('ai-on');document.body.classList.toggle('ai-on',on);document.getElementById('aiLegend').hidden=!on;e.currentTarget.setAttribute('aria-pressed',String(on))};
+document.getElementById('dTeam').onclick=e=>{const sec=document.getElementById('teamSec'),on=sec.hidden;sec.hidden=!on;document.getElementById('stage').classList.toggle('solo',!on);e.currentTarget.setAttribute('aria-pressed',String(on));e.currentTarget.textContent=on?'Hide care team view and report':'Show care team view and report';if(on)fitRep();if(on)sec.scrollIntoView({behavior:'smooth',block:'start'})};
+document.getElementById('dRestart').onclick=()=>{S=fresh({});S.ans={};S.started=false;S.scr='q';S.qset='start';S.qi=0;render();app.querySelector('.opt')?.focus({preventScroll:true})};
+document.getElementById('dSkip').onclick=()=>{if(S.started===false)return;S=endOfPlan(S);render();app.querySelector('.body').scrollTop=0};
+document.getElementById('dCheck').onclick=()=>{if(S.started===false||S.planDone)return;S.done={move:[true,true,true,false,true,true,true],sleep:[true,false,false,true,false,false,true],eat:[true,true,false,true,true,false,true]};S.auto=[];S.day=8;S.why={sleep:'busy'};S.scr='ci';render();app.querySelector('.body').scrollTop=0};
+document.getElementById('dReset').onclick=()=>{S=notStarted();render();scrollTo({top:0,behavior:'smooth'})};
+/* Demo fast-forward: after the first 3 onboarding questions, the rest play on screen (answers highlighted), then it stops on Connect your wearable */
+const FFPRE={active:'some',day:'home_sit',access:['weights'],sleephrs:'6to7',sleepfeel:'tired',sleepblock:'screens',meal:'dinner',drinks:'1',home:'yes',meds:'no'};
+const ffWait=ms=>new Promise(r=>setTimeout(r,ms));
+let ffRunning=false;
+async function fastForward(){if(ffRunning)return;ffRunning=true;S.ffDone=true;const q$=sel=>app.querySelector(sel);
+ try{
+  await ffWait(500);
+  for(let i=0;i<30&&S.scr==='q';i++){const q=QL()[S.qi],v=FFPRE[q.id];
+   if(q.multi){for(const x of (v||[])){const b=q$(`[data-a=mul][data-v="${x}"]`);if(b){b.click();await ffWait(300)}}await ffWait(200);const n=q$('[data-a=mnext]');if(n)n.click();}
+   else if(q$('#zipIn')){await ffWait(300);const z=q$('[data-a=znext]');if(z)z.click();}
+   else{const b=q$(`[data-a=ans][data-v="${v}"]`)||q$('[data-a=ans]');if(!b)break;b.classList.add('on');await ffWait(450);b.click();}
+   await ffWait(150)}
+ }finally{ffRunning=false;render()}}
+const _ffRender=render;
+render=function(){_ffRender.apply(this,arguments);
+ if(S.scr==='q'&&S.qset==='start'&&S.started===false&&!S.redo){
+  const b=app.querySelector('.body');
+  if(ffRunning||(!S.ffDone&&S.qi>=3)){if(b&&!b.querySelector('.ffnote'))b.insertAdjacentHTML('afterbegin','<p class="ffnote">⏩ Fast-forwarding the rest (demo)</p>')}
+  if(!ffRunning&&!S.ffDone&&S.qi>=3)setTimeout(fastForward,0)}};
+
+function start(d){
+ if(d&&d.scr){d.scr='welcome';S=d}
+ if(!S)S=notStarted();
+  render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
